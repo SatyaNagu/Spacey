@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/svg+xml" href="/spacey.svg" />
+    <title>Spacey · the new look</title>
+    <!--logo-css-->
+    <style>
+      /* The opening screen. Written here, not in the app's styles, so it paints the moment the window opens. */
+      html, body { margin: 0; background: #110e16; }
+      #splash {
+        position: fixed; inset: 0; z-index: 1000;
+        display: grid; place-content: center; justify-items: center; gap: 20px;
+        background: radial-gradient(520px 360px at 50% 56%, rgba(255, 162, 74, .1), transparent 70%), #110e16;
+        transition: opacity .45s ease, visibility .45s;
+      }
+      /* A plain shadow under the tile, painted once: a shadow filter would be redrawn on every frame. */
+      #splash .sl { width: 136px; height: 136px; border-radius: 22.66%; box-shadow: 0 18px 36px rgba(0, 0, 0, .55); }
+      #splash .word { font: 600 22px/1 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; letter-spacing: -.01em; color: #f4f0fb; opacity: .92; }
+      #splash.out { opacity: 0; visibility: hidden; }
+    </style>
+  </head>
+  <body>
+    <div id="splash" aria-hidden="true"><!--splash-logo--><span class="word">spacey</span></div>
+    <div id="root"></div>
+    <script type="module" src="/src/next/main.tsx"></script>
+  </body>
+</html>
