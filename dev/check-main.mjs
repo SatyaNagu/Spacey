@@ -1,0 +1,21 @@
+// Opens the main page, checks the opening screen and the Orbit screen behind it, and saves both.
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright-core";
+const out = path.join(path.dirname(fileURLToPath(import.meta.url)), "shots");
+const browser = await chromium.launch({ channel: "msedge", headless: true });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+const errors = [];
+page.on("pageerror", (e) => errors.push(String(e)));
+await page.goto("http://localhost:5187/");
+await page.waitForTimeout(1500);
+const splashWord = await page.locator("#splash .word").textContent();
+await page.screenshot({ path: path.join(out, "main-1-opening.png") });
+await page.waitForSelector("#splash", { state: "detached", timeout: 20000 });
+await page.waitForTimeout(800);
+const header = await page.locator(".o-word").textContent();
+const version = await page.locator(".vmark").getAttribute("aria-label");
+await page.screenshot({ path: path.join(out, "main-2-orbit.png") });
+console.log(JSON.stringify({ splashWord, header, version, orbit: await page.locator(".o-stage").count() }));
+console.log(errors.length ? `errors:\n${errors.join("\n")}` : "no page errors");
+await browser.close();

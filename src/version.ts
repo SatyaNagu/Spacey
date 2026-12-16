@@ -9,6 +9,15 @@ export const parts = (v: string) => [0, 1, 2].map((i) => v.split(".")[i] ?? "0")
 /** What each version brought, newest first: the lines an update note shows. Keep them short and plain. */
 const NEWS: { version: string; lines: string[] }[] = [
   {
+    version: "0.2.0",
+    lines: [
+      "Your drive is now an orbit: point at any part to see what it is",
+      "Tick what to delete from a list of every finding and everything inside it",
+      "A radar scan that paints in what it finds",
+      "Smoother, and lighter on slower PCs",
+    ],
+  },
+  {
     version: "0.1.0",
     lines: [
       "Scans a drive and sorts what it can free into three tiers",

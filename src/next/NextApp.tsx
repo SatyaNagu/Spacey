@@ -293,7 +293,7 @@ export default function NextApp() {
     <div className="b-app" style={{ ["--air" as string]: airColour(freeShare) }}>
       <header className="b-top">
         <Logo size={30} animated />
-        <span className="b-word">spacey</span>
+        <span className="b-word">Spacey</span>
         <DriveSwitch drives={drives} root={root} free={freeLive} scannedAt={scannedAt} busy={phase === "scanning" || phase === "sorting" || phase === "cleaning"} onChoose={chooseDrive} />
       </header>
       <Bar

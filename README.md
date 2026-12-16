@@ -1,8 +1,8 @@
 # Spacey
 
-See your drive in layers, pick what goes, and get the space back.
+See your drive as an orbit, tick what goes, and get the space back.
 
-Spacey reads a whole drive and shows it as a core sample. What can go sits in three coloured layers on top of the rock that stays (Windows, your apps, your files), with free space as the clear air above. Pick a layer and the surface line drops to where it will settle; hold the button on that line to free up the space. Afterwards Spacey tells you how much it expected to free, how much it freed, and what stayed and why, with the fix beside each leftover.
+Spacey reads a whole drive and shows it as an orbit. The inner ring is what the drive holds: free space, the three tiers of things you can free, duplicate copies, and what Spacey keeps (Windows, your apps, your files). The ring around it is each finding, and the thin outer ring is every single thing inside a finding. Point at any part and the centre says what it is. Tick what you want gone in the list beside the orbit, or click a slice of the ring; ticked things are pulled out of orbit in amber. Then hold the button to free the space. Afterwards Spacey tells you how much it expected to free, how much it freed, and what stayed and why, with the fix beside each leftover.
 
 ## The three tiers
 
@@ -12,7 +12,9 @@ Spacey reads a whole drive and shows it as a core sample. What can go sits in th
 | **2 · Safe, with a small cost** | Coding libraries and build files, browser temporary files, AI models you haven't used in a while, Visual Studio setup files, and leftovers that may have your saves | Something downloads again or opens slower once, or saves you may still want (marked) |
 | **3 · You decide** | Docker images, Linux on Windows, coding kits, AI models you use, setup files and old files in Downloads, the hibernation file, folders no app seems to use | Things you might still use |
 
-Each tier is a numbered list, biggest first. Press a row, press a layer of the core, or type the numbers the way you would write them in a message: `1: 2-9  3: 1, 4  c: 1-3`.
+Each tier is a numbered list, biggest first. Open a tier in the list (the orbit zooms into it) and tick findings, or open a finding to tick single things inside it. You can also click a slice of the ring, drag the amber hand round from the free space to take the safest things first, or type the numbers the way you would write them in a message: `1: 2-9  3: 1, 4  c: 1-3`.
+
+On a slower PC Spacey drops its star field and glows and turns its zooms into short fades, by itself.
 
 **Duplicate files** are found by size, then by each file's first and last 64 KB, then by the whole file, so nothing is called a duplicate unless every byte matches. Whole duplicated folders are found too. One copy stays; the others go to the Recycle Bin, so you can get them back.
 

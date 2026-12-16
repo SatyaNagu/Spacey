@@ -309,7 +309,7 @@ export default function App() {
       <section className="stage">
         <header className="brand">
           <Logo size={30} animated />
-          <span className="wordmark">spacey</span>
+          <span className="wordmark">Spacey</span>
           <DriveSwitch drives={drives} root={root} free={free} scannedAt={scannedAt} busy={phase === "scanning" || phase === "sorting" || phase === "cleaning"} onChoose={chooseDrive} />
         </header>
         <Core

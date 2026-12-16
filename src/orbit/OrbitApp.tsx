@@ -19,7 +19,7 @@ export default function OrbitApp() {
     <div className="o-app" style={{ ["--air" as string]: airColour(share) }}>
       <header className="o-top">
         <Logo size={32} animated />
-        <span className="o-word">spacey</span>
+        <span className="o-word">Spacey</span>
         <DriveSwitch
           drives={s.drives}
           root={s.root}
