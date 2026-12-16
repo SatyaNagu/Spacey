@@ -6,13 +6,12 @@ import { VersionMark } from "../components/VersionMark";
 import { Done } from "../next/Done";
 import { airColour, useSpacey } from "../next/useSpacey";
 import { Panel } from "./Panel";
-import { Ring, type Focus, type Hover } from "./Ring";
+import { Ring, type Focus } from "./Ring";
 
 /** Spacey as an orbit: the drive is a ring you pull things out of. */
 export default function OrbitApp() {
   const s = useSpacey();
   const [focus, setFocus] = useState<Focus>(null);
-  const [hover, setHover] = useState<Hover>(null);
   const share = s.total ? (s.free + s.pickedBytes) / s.total : 0.3;
   const busy = s.phase === "scanning" || s.phase === "sorting" || s.phase === "cleaning";
 
@@ -33,13 +32,13 @@ export default function OrbitApp() {
           }}
         />
       </header>
-      <Ring s={s} focus={focus} hover={hover} onFocus={setFocus} onHover={setHover} />
+      <Ring s={s} focus={focus} onFocus={setFocus} />
       {s.view === "report" && s.report ? (
         <div className="o-report">
           <Done report={s.report} adminState={s.adminState} onFinishAdmin={s.finishAsAdmin} onCheckFinished={s.checkFinished} onRetry={s.retry} onBack={() => s.setView("list")} />
         </div>
       ) : (
-        <Panel s={s} focus={focus} hover={hover} onFocus={setFocus} onHover={setHover} />
+        <Panel s={s} focus={focus} onFocus={setFocus} />
       )}
       {s.error && (
         <p className="o-error" role="alert">

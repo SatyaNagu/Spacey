@@ -1,11 +1,12 @@
-import { useRef, useState } from "react";
+import { memo, useCallback, useRef, useState } from "react";
 import { month, plural, shortPath, size, TIER_DESC, TIER_NAME } from "../format";
 import { parsePicks } from "../pick";
 import { Loader } from "../components/Logo";
 import type { Spacey } from "../next/useSpacey";
 import { extra } from "../next/model";
-import type { Group } from "../types";
-import type { Focus, Hover } from "./Ring";
+import type { Group, Item } from "../types";
+import type { Focus } from "./Ring";
+import { hoverStore, useHover } from "./hover";
 
 const HOLD_MS = 1100;
 type Kind = 1 | 2 | 3 | "c";
@@ -35,12 +36,84 @@ function Check({ state }: { state: number }) {
   return <span className="o-check" data-state={state >= 0.999 ? "on" : state > 0 ? "some" : "off"} aria-hidden />;
 }
 
+interface RowProps {
+  g: Group;
+  state: number;
+  /** The ids ticked inside, joined, so the row redraws only when they change. */
+  onIds: string;
+  open: boolean;
+  ready: boolean;
+  live: boolean;
+  onToggleGroup: (g: Group) => void;
+  onToggleItem: (id: string) => void;
+  onToggleOpen: (key: string) => void;
+  onReveal: (path: string) => void;
+}
+
+/** One finding in the list, with a tick box, and the things inside it when opened. */
+const GroupRow = memo(function GroupRow({ g, state, onIds, open, ready, live, onToggleGroup, onToggleItem, onToggleOpen, onReveal }: RowProps) {
+  const hotItem = useHover((h) => (h && h.kind === "item" && g.items.some((i) => i.id === h.id) ? h.id : null));
+  const hot = useHover((h) => h?.id === g.key) || hotItem !== null;
+  const ticked = new Set(onIds ? onIds.split("|") : []);
+  const admin = g.items.some((i) => i.needsAdmin);
+  const data = g.items.some((i) => i.holdsData);
+  return (
+    <div className="o-row" data-picked={state > 0 || undefined} data-hover={hot || undefined} onMouseEnter={() => hoverStore.set({ kind: "group", id: g.key })} onMouseLeave={() => hoverStore.set(null)}>
+      <button type="button" className="o-row-main" disabled={!ready} onClick={() => onToggleGroup(g)} aria-pressed={state >= 0.999}>
+        <Check state={state} />
+        <span className="o-row-text">
+          <b>
+            {g.number}. {g.name}
+          </b>
+          <span>
+            {g.items.length > 1 ? `${g.items.length} things inside` : g.items[0].note}
+            {admin && <em className="o-tag">needs admin</em>}
+            {data && <em className="o-tag o-tag-data">may hold your saves</em>}
+          </span>
+        </span>
+        <span className="o-row-size">{size(g.size)}</span>
+      </button>
+      <button type="button" className="o-more" aria-expanded={open} onClick={() => onToggleOpen(g.key)} title={open ? "Hide what's inside" : "Choose single things inside"}>
+        {g.items.length > 1 ? g.items.length : "Info"}
+        <svg viewBox="0 0 10 6" aria-hidden>
+          <path d="M1 1 L5 5 L9 1" />
+        </svg>
+      </button>
+      {open && (
+        <ul className="o-items">
+          {g.items.map((i: Item) => {
+            const on = ticked.has(i.id);
+            return (
+              <li key={i.id} data-picked={on || undefined} data-hover={hotItem === i.id || undefined}>
+                <button type="button" className="o-item" disabled={!ready} onClick={() => onToggleItem(i.id)} onMouseEnter={() => hoverStore.set({ kind: "item", id: i.id })} aria-pressed={on}>
+                  <Check state={on ? 1 : 0} />
+                  <span className="o-item-text">
+                    <b>{i.title}</b>
+                    <span>{i.note}</span>
+                    {i.targets.slice(0, 2).map((t) => (
+                      <code key={t.path}>{shortPath(t.path)}</code>
+                    ))}
+                  </span>
+                  <span className="o-item-size">{size(i.size)}</span>
+                </button>
+                {live && (
+                  <button type="button" className="o-link o-reveal" onClick={() => onReveal(i.targets[0].path)}>
+                    Show in File Explorer
+                  </button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+});
+
 interface Props {
   s: Spacey;
   focus: Focus;
-  hover: Hover;
   onFocus: (f: Focus) => void;
-  onHover: (h: Hover) => void;
 }
 
 /**
@@ -49,7 +122,8 @@ interface Props {
  * The list and the ring show the same thing: open a tier and the ring zooms in; point at a row and its
  * slice of the ring lights up; pull something out on the ring and it is ticked here.
  */
-export function Panel({ s, focus, hover, onFocus, onHover }: Props) {
+export function Panel({ s, focus, onFocus }: Props) {
+  const onHover = hoverStore.set;
   const [typed, setTyped] = useState("");
   const [bad, setBad] = useState(false);
   const [open, setOpen] = useState<Set<string>>(new Set());
@@ -59,18 +133,26 @@ export function Panel({ s, focus, hover, onFocus, onHover }: Props) {
   const scanned = s.phase === "ready" || s.phase === "cleaning" || s.phase === "report";
   const cleaning = s.phase === "cleaning";
   const live = s.api?.live ?? false;
+  // The latest state, for handlers that never change, so rows do not redraw for nothing.
+  const sRef = useRef(s);
+  sRef.current = s;
+  const toggleGroup = useCallback((g: Group) => sRef.current.toggleGroup(g), []);
+  const toggleItem = useCallback((id: string) => sRef.current.toggleItems([id]), []);
+  const reveal = useCallback((path: string) => void sRef.current.api?.reveal(path), []);
 
   const tierBytes = (k: Kind) => (k === "c" ? s.copies.reduce((a, d) => a + extra(d), 0) : s.groups[k].reduce((a, g) => a + g.size, 0));
   const tierPicked = (k: Kind) =>
     k === "c" ? s.copies.filter((d) => s.pickedCopies.has(d.id)).reduce((a, d) => a + extra(d), 0) : s.groups[k].reduce((a, g) => a + g.items.filter((i) => s.picked.has(i.id)).reduce((b, i) => b + i.size, 0), 0);
   const all = ROWS.reduce((a, r) => a + tierBytes(r.k), 0);
-  const groupState = (g: Group) => g.items.filter((i) => s.picked.has(i.id)).length / Math.max(1, g.items.length);
-  const toggleOpen = (k: string) =>
-    setOpen((prev) => {
-      const next = new Set(prev);
-      next.has(k) ? next.delete(k) : next.add(k);
-      return next;
-    });
+  const toggleOpen = useCallback(
+    (k: string) =>
+      setOpen((prev) => {
+        const next = new Set(prev);
+        next.has(k) ? next.delete(k) : next.add(k);
+        return next;
+      }),
+    [],
+  );
 
   const start = () => {
     if (cleaning || s.pickedCount === 0) return;
@@ -144,7 +226,7 @@ export function Panel({ s, focus, hover, onFocus, onHover }: Props) {
               const on = s.pickedCopies.has(d.id);
               const isOpen = open.has(d.id);
               return (
-                <div key={d.id} className="o-row" data-picked={on || undefined} data-hover={hover?.id === d.id || undefined} onMouseEnter={() => onHover({ kind: "copy", id: d.id })} onMouseLeave={() => onHover(null)}>
+                <div key={d.id} className="o-row" data-picked={on || undefined} onMouseEnter={() => onHover({ kind: "copy", id: d.id })} onMouseLeave={() => onHover(null)}>
                   <button type="button" className="o-row-main" disabled={!s.ready} onClick={() => s.toggleCopy(d.id)} aria-pressed={on}>
                     <Check state={on ? 1 : 0} />
                     <span className="o-row-text">
@@ -179,61 +261,21 @@ export function Panel({ s, focus, hover, onFocus, onHover }: Props) {
             })}
           {k !== "c" &&
             s.groups[k].map((g) => {
-              const gs = groupState(g);
-              const isOpen = open.has(g.key);
-              const admin = g.items.some((i) => i.needsAdmin);
-              const data = g.items.some((i) => i.holdsData);
-              const hot = hover?.id === g.key || g.items.some((i) => i.id === hover?.id);
+              const on = g.items.filter((i) => s.picked.has(i.id));
               return (
-                <div key={g.key} className="o-row" data-picked={gs > 0 || undefined} data-hover={hot || undefined} onMouseEnter={() => onHover({ kind: "group", id: g.key })} onMouseLeave={() => onHover(null)}>
-                  <button type="button" className="o-row-main" disabled={!s.ready} onClick={() => s.toggleGroup(g)} aria-pressed={gs >= 0.999}>
-                    <Check state={gs} />
-                    <span className="o-row-text">
-                      <b>
-                        {g.number}. {g.name}
-                      </b>
-                      <span>
-                        {g.items.length > 1 ? `${g.items.length} things inside` : g.items[0].note}
-                        {admin && <em className="o-tag">needs admin</em>}
-                        {data && <em className="o-tag o-tag-data">may hold your saves</em>}
-                      </span>
-                    </span>
-                    <span className="o-row-size">{size(g.size)}</span>
-                  </button>
-                  <button type="button" className="o-more" aria-expanded={isOpen} onClick={() => toggleOpen(g.key)} title={isOpen ? "Hide what's inside" : "Choose single things inside"}>
-                    {g.items.length > 1 ? g.items.length : "Info"}
-                    <svg viewBox="0 0 10 6" aria-hidden>
-                      <path d="M1 1 L5 5 L9 1" />
-                    </svg>
-                  </button>
-                  {isOpen && (
-                    <ul className="o-items">
-                      {g.items.map((i) => {
-                        const on = s.picked.has(i.id);
-                        return (
-                          <li key={i.id} data-picked={on || undefined} data-hover={hover?.id === i.id || undefined}>
-                            <button type="button" className="o-item" disabled={!s.ready} onClick={() => s.toggleItems([i.id])} onMouseEnter={() => onHover({ kind: "item", id: i.id })} aria-pressed={on}>
-                              <Check state={on ? 1 : 0} />
-                              <span className="o-item-text">
-                                <b>{i.title}</b>
-                                <span>{i.note}</span>
-                                {i.targets.slice(0, 2).map((t) => (
-                                  <code key={t.path}>{shortPath(t.path)}</code>
-                                ))}
-                              </span>
-                              <span className="o-item-size">{size(i.size)}</span>
-                            </button>
-                            {live && (
-                              <button type="button" className="o-link o-reveal" onClick={() => s.api?.reveal(i.targets[0].path)}>
-                                Show in File Explorer
-                              </button>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </div>
+                <GroupRow
+                  key={g.key}
+                  g={g}
+                  state={on.length / Math.max(1, g.items.length)}
+                  onIds={on.map((i) => i.id).join("|")}
+                  open={open.has(g.key)}
+                  ready={s.ready}
+                  live={live}
+                  onToggleGroup={toggleGroup}
+                  onToggleItem={toggleItem}
+                  onToggleOpen={toggleOpen}
+                  onReveal={reveal}
+                />
               );
             })}
         </div>
@@ -261,6 +303,7 @@ export function Panel({ s, focus, hover, onFocus, onHover }: Props) {
 
   return (
     <aside className="o-panel">
+      <div key={focus && scanned ? `tier-${focus}` : "all"} className="o-pane" data-dir={focus && scanned ? "fwd" : "back"}>
       {focus && scanned ? (
         chooser(focus)
       ) : (
@@ -359,6 +402,7 @@ export function Panel({ s, focus, hover, onFocus, onHover }: Props) {
           {hint && <p className="o-type-hint">{hint}</p>}
         </>
       )}
+      </div>
 
       {focus && scanned && s.pickedCount > 0 && !cleaning && (
         <p className="o-total">
