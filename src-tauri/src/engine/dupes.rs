@@ -55,10 +55,14 @@ fn full_hash(path: &Path, done: &AtomicU64, cancel: &AtomicBool) -> Option<u128>
     Some(h.digest128())
 }
 
-/// Files inside a git project are left alone: a project may need its copy where it is.
+/// Signs that a folder is a project whose files refer to each other by path.
+const PROJECT_MARKS: &[&str] = &[".git", "package.json", "Cargo.toml", "pyproject.toml", "go.mod", "pom.xml", "build.gradle", "project.godot", "CMakeLists.txt"];
+
+/// Files inside a project are left alone: the project may need each copy where it is.
 struct RepoCheck(Mutex<HashMap<PathBuf, bool>>);
 
 impl RepoCheck {
+    /// True when any folder above `file` (not `file` itself) is a project.
     fn inside_repo(&self, file: &Path) -> bool {
         let mut chain = Vec::new();
         let mut cur = file.parent();
@@ -69,7 +73,7 @@ impl RepoCheck {
                 break;
             }
             chain.push(dir.to_path_buf());
-            if dir.join(".git").exists() {
+            if PROJECT_MARKS.iter().any(|m| dir.join(m).exists()) {
                 answer = true;
                 break;
             }
@@ -98,6 +102,46 @@ fn keep_score(path: &str, modified: i64) -> (u32, i64, usize) {
         penalty += 3;
     }
     (penalty, modified, p.len())
+}
+
+/// "report (1).pdf", "report - Copy.pdf" and "Copy of report.pdf" are all "report.pdf".
+fn base_name(name: &str) -> String {
+    let n = name.to_lowercase();
+    let (stem, ext) = match n.rfind('.') {
+        Some(i) => (n[..i].to_string(), n[i..].to_string()),
+        None => (n.clone(), String::new()),
+    };
+    let mut s = stem.trim().to_string();
+    if let Some(rest) = s.strip_prefix("copy of ") {
+        s = rest.to_string();
+    }
+    for suffix in [" - copy", "- copy", " copy"] {
+        if let Some(rest) = s.strip_suffix(suffix) {
+            s = rest.to_string();
+        }
+    }
+    if s.ends_with(')') {
+        if let Some(open) = s.rfind(" (") {
+            if s[open + 2..s.len() - 1].chars().all(|c| c.is_ascii_digit()) {
+                s.truncate(open);
+            }
+        }
+    }
+    format!("{}{ext}", s.trim())
+}
+
+/// Same contents under different names in one folder is on purpose (a take and its final, two
+/// sizes of a web image): something refers to each name. Only "(1)" and "Copy" twins count there.
+fn deliberate(copies: &[Copy]) -> bool {
+    let parent = |p: &str| Path::new(p).parent().map(|d| d.to_string_lossy().to_lowercase());
+    let first = parent(&copies[0].path);
+    let same_folder = copies.iter().all(|c| parent(&c.path) == first);
+    if !same_folder {
+        return false;
+    }
+    let base = |p: &str| base_name(&Path::new(p).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default());
+    let b0 = base(&copies[0].path);
+    copies.iter().any(|c| base(&c.path) != b0)
 }
 
 fn set_id(first: &str) -> String {
@@ -198,6 +242,7 @@ pub fn find(
         .into_iter()
         .filter(|(_, g)| g.len() >= 2)
         .map(|((size, _), g)| make_set(false, size, g.into_iter().map(|f| Copy { path: f.path.to_string_lossy().to_string(), modified: f.modified }).collect()))
+        .filter(|s| !deliberate(&s.copies))
         .collect();
 
     // 4. Whole folders: same size and file count, then the same contents file by file.
@@ -213,7 +258,8 @@ pub fn find(
         let mut by_sig: HashMap<u64, Vec<Copy>> = HashMap::new();
         for d in dirs {
             let p = Path::new(&d);
-            if repos.inside_repo(&p.join("x")) {
+            // A whole project copied twice is fine to report; a folder inside one project is not.
+            if repos.inside_repo(p) {
                 continue;
             }
             if let Some(sig) = folder_signature(p, &known) {
@@ -251,14 +297,28 @@ pub fn find(
         s.name = Path::new(&s.copies[0].path).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
     }
     sets.extend(folder_sets);
+    // A pile of tiny pairs hides the ones worth the time.
+    sets.retain(|s| s.each * (s.copies.len() as u64 - 1) >= 5 * 1024 * 1024);
     sets.sort_by_key(|s| std::cmp::Reverse(s.each * (s.copies.len() as u64 - 1)));
-    sets.truncate(400);
+    sets.truncate(200);
     sets
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn copy_names_fold_to_the_original() {
+        assert_eq!(base_name("Project_Phase_2 (1).zip"), "project_phase_2.zip");
+        assert_eq!(base_name("report - Copy.pdf"), "report.pdf");
+        assert_eq!(base_name("Copy of notes.txt"), "notes.txt");
+        assert_eq!(base_name("take1.wav"), "take1.wav");
+        let c = |p: &str| Copy { path: p.into(), modified: 0 };
+        assert!(deliberate(&[c(r"C:\a\take1.wav"), c(r"C:\a\final.wav")]));
+        assert!(!deliberate(&[c(r"C:\a\x.zip"), c(r"C:\a\x (1).zip")]));
+        assert!(!deliberate(&[c(r"C:\a\x.zip"), c(r"C:\b\y.zip")]));
+    }
 
     #[test]
     fn the_original_is_kept() {
