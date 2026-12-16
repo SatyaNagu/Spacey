@@ -39,7 +39,7 @@ export default function OrbitApp() {
           <Done report={s.report} adminState={s.adminState} onFinishAdmin={s.finishAsAdmin} onCheckFinished={s.checkFinished} onRetry={s.retry} onBack={() => s.setView("list")} />
         </div>
       ) : (
-        <Panel s={s} focus={focus} onFocus={setFocus} onHover={setHover} />
+        <Panel s={s} focus={focus} hover={hover} onFocus={setFocus} onHover={setHover} />
       )}
       {s.error && (
         <p className="o-error" role="alert">

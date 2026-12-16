@@ -292,7 +292,7 @@ export function Ring({ s, focus, hover, onFocus, onHover }: Props) {
         <span className="o-hub-name">{hoverSeg.title}</span>
         <Big bytes={hoverSeg.bytes} />
         <span className="o-hub-note">{it ? it.note : g ? (g.items.length > 1 ? plural(g.items.length, "thing") + " inside" : g.items[0].note) : d ? `${d.copies.length} copies, ${size(d.each)} each` : ""}</span>
-        <span className={`o-hub-act${on ? " o-amber" : ""}`}>{on ? "Picked · click to put it back" : "Click to pull it out"}</span>
+        <span className={`o-hub-act${on ? " o-amber" : ""}`}>{on ? "Ticked · click to untick it" : "Click to tick it for deleting"}</span>
       </>
     );
   } else if (focus) {
@@ -307,10 +307,10 @@ export function Ring({ s, focus, hover, onFocus, onHover }: Props) {
         <span className="o-hub-name">{NAME[focus]}</span>
         <Big bytes={bytesOf[focus]} />
         <span className="o-hub-note">{focus === "c" ? "One copy stays. The rest go to the Recycle Bin." : TIER_DESC[focus]}</span>
-        {got > 0 && <span className="o-hub-act o-amber">{size(got)} picked here</span>}
+        {got > 0 && <span className="o-hub-act o-amber">{size(got)} ticked here</span>}
         <span className="o-hub-buttons">
           <button type="button" className="o-pill" data-on={allOn || undefined} onClick={() => (focus === "c" ? s.copies.forEach((d) => s.toggleCopy(d.id, !allOn)) : s.toggleItems(ids, !allOn))}>
-            {allOn ? "All picked" : `Take all ${focus === "c" ? s.copies.length : s.groups[focus].length}`}
+            {allOn ? "All ticked" : `Tick all ${focus === "c" ? s.copies.length : s.groups[focus].length}`}
           </button>
           <button type="button" className="o-pill o-ghost" onClick={() => onFocus(null)}>
             ← All of {drive}
@@ -328,7 +328,7 @@ export function Ring({ s, focus, hover, onFocus, onHover }: Props) {
             → <b>{sizeParts(afterShown).join(" ")}</b> after freeing
           </span>
         ) : (
-          <span className="o-hub-note">Click a tier to zoom in. Click a finding to pull it out, or drag the amber hand.</span>
+          <span className="o-hub-note">Choose what to delete in the list on the right, or click a slice of the ring.</span>
         )}
         <span className="o-hub-small">
           kept {size(kept)} · {size(s.total)} drive
