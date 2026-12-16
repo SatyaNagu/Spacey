@@ -51,5 +51,11 @@ export function shortPath(p: string): string {
   return `${parts[0]}\\…\\${parts.slice(-3).join("\\")}`;
 }
 
-export const TIER_NAME = { 1: "Safe to delete", 2: "Safe, with a side effect", 3: "Your call" } as const;
-export const TIER_SHORT = { 1: "Safe", 2: "Side effect", 3: "Your call" } as const;
+export const TIER_NAME = { 1: "Safe to delete", 2: "Safe, with a small cost", 3: "You decide" } as const;
+export const TIER_SHORT = { 1: "Safe", 2: "Small cost", 3: "You decide" } as const;
+/** One line under each tier name, so a first-time user knows what deleting it means. */
+export const TIER_DESC = {
+  1: "Leftovers and temporary files. Nothing you made.",
+  2: "Safe, but something may download again or open slower once.",
+  3: "Things you might still use. Look before you pick.",
+} as const;

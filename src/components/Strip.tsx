@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Phase } from "../App";
 import { extra } from "../App";
 import type { DupSet, Group, Item, Progress, ScanResult } from "../types";
-import { month, plural, ranges, shortPath, size, TIER_NAME } from "../format";
+import { month, plural, ranges, shortPath, size, TIER_DESC, TIER_NAME } from "../format";
 import { parsePicks } from "../pick";
 
 interface Props {
@@ -32,14 +32,14 @@ interface Props {
 function preview(text: string): string | null {
   const p = parsePicks(text);
   if (!text.trim()) return null;
-  if (!p.ok) return "Write it like  1: 2-9   3: 1, 4   c: 1-3";
+  if (!p.ok) return "Try it like this:  1: 2-9   3: 1, 4   c: 1-3";
   const parts: string[] = [];
   for (const t of [1, 2, 3, 0]) {
-    const name = t === 0 ? "Copies" : `Tier ${t}`;
+    const name = t === 0 ? "Duplicates" : `Tier ${t}`;
     if (p.all.has(t)) parts.push(`${name}: all`);
     else if (p.rows.has(t)) parts.push(`${name}: ${ranges([...p.rows.get(t)!])}`);
   }
-  return `Enter picks ${parts.join(" · ")}`;
+  return `Press Enter to pick ${parts.join(" · ")}`;
 }
 
 function groupState(g: Group, picked: Set<string>): 0 | 0.5 | 1 {
@@ -79,7 +79,7 @@ export function Strip(p: Props) {
             value={typed}
             disabled={!ready}
             spellCheck={false}
-            placeholder={ready ? "type numbers, like  1: 2-9   3: 1, 4" : "numbers appear after a scan"}
+            placeholder={ready ? "type numbers to pick, like  1: 2-9   3: 1, 4" : "scan a drive first"}
             onChange={(e) => {
               setTyped(e.target.value);
               setBad(false);
@@ -98,7 +98,7 @@ export function Strip(p: Props) {
             <span className="pick-hint">{hint}</span>
           ) : pickCount > 0 ? (
             <>
-              <b>{size(p.pickedBytes)}</b> picked in {plural(pickCount, "place")}
+              <b>{size(p.pickedBytes)}</b> picked ({plural(pickCount, "item")})
               <button className="link press" onClick={p.onUnpickAll}>
                 Unpick all
               </button>
@@ -124,9 +124,12 @@ export function Strip(p: Props) {
             <section key={tier} className={`tier k-${tier}`} data-empty={!gs.length || undefined}>
               <button className="tier-head press" disabled={!ready || !gs.length} onClick={() => p.onToggleItems(ids, state !== 1)} data-picked={state}>
                 <span className="tier-num">{tier}</span>
-                <span className="tier-name">{TIER_NAME[tier]}</span>
+                <span className="tier-words">
+                  <span className="tier-name">{TIER_NAME[tier]}</span>
+                  <span className="tier-desc">{TIER_DESC[tier]}</span>
+                </span>
                 <span className="tier-size">{ready ? size(tierSize) : ""}</span>
-                {ready && gs.length > 0 && <span className="tier-take">{state === 1 ? "All picked" : `Take all ${gs.length}`}</span>}
+                {ready && gs.length > 0 && <span className="tier-take">{state === 1 ? "All picked" : `Pick all ${gs.length}`}</span>}
               </button>
               {scanning && <div className="row-ghost" aria-hidden />}
               {ready && !gs.length && <p className="tier-none">Nothing here on this drive.</p>}
@@ -143,14 +146,14 @@ export function Strip(p: Props) {
                         <span className="row-title">
                           {g.name}
                           {data && <span className="tag tag-data">may hold your saves</span>}
-                          {admin && <span className="tag tag-admin">admin</span>}
+                          {admin && <span className="tag tag-admin">needs admin</span>}
                         </span>
                         <span className="row-note">{rowNote(g)}</span>
                       </span>
                       <span className="row-size">{size(g.size)}</span>
                     </button>
                     <button className="row-more press" onClick={() => toggleOpen(g.key)} aria-expanded={isOpen}>
-                      {isOpen ? "Hide" : plural(g.items.length, g.items.length === 1 ? "place" : "item")}
+                      {isOpen ? "Hide" : `Show ${g.items.length}`}
                     </button>
                     <span className="row-bar" style={{ ["--w" as string]: g.size / biggest }} />
                     {isOpen && <Members items={g.items} picked={p.picked} ready={ready} onToggle={(id) => p.onToggleItems([id])} onReveal={p.onReveal} />}
@@ -164,12 +167,15 @@ export function Strip(p: Props) {
         <section className="tier k-copies" data-empty={(p.copiesDone && !p.copies.length) || undefined}>
           <div className="tier-head copies-head">
             <span className="tier-num">C</span>
-            <span className="tier-name">Copies</span>
+            <span className="tier-words">
+              <span className="tier-name">Duplicate files</span>
+              <span className="tier-desc">Files you have more than once, exactly the same.</span>
+            </span>
             <span className="tier-size">{p.copies.length ? size(p.copies.reduce((s, d) => s + extra(d), 0)) : ""}</span>
-            {p.copyProgress && <span className="tier-take">Comparing files {Math.round((p.copyProgress.done / Math.max(1, p.copyProgress.total)) * 100)}%</span>}
+            {p.copyProgress && <span className="tier-take">Looking for duplicates {Math.round((p.copyProgress.done / Math.max(1, p.copyProgress.total)) * 100)}%</span>}
           </div>
-          {p.copiesDone && p.copies.length > 0 && <p className="tier-none">Every byte matches. The first copy stays; the others go to the Recycle Bin.</p>}
-          {p.copiesDone && !p.copies.length && <p className="tier-none">No copies of anything bigger than 1 MB.</p>}
+          {p.copiesDone && p.copies.length > 0 && <p className="tier-none">These are exact copies. One copy stays; the others go to the Recycle Bin, so you can get them back.</p>}
+          {p.copiesDone && !p.copies.length && <p className="tier-none">No duplicate files bigger than 1 MB.</p>}
           {!p.copiesDone && ready && !p.copyProgress && <div className="row-ghost" aria-hidden />}
           {p.copies.map((d, n) => {
             const on = p.pickedCopies.has(d.id);
@@ -185,19 +191,19 @@ export function Strip(p: Props) {
                       {d.folder && <span className="tag">folder</span>}
                     </span>
                     <span className="row-note">
-                      {d.copies.length} copies of {size(d.each)}, keeps the one in {keepIn}
+                      {d.copies.length} copies, {size(d.each)} each. Keeps the one in {keepIn}
                     </span>
                   </span>
                   <span className="row-size">{size(extra(d))}</span>
                 </button>
                 <button className="row-more press" onClick={() => toggleOpen(d.id)} aria-expanded={isOpen}>
-                  {isOpen ? "Hide" : "Where"}
+                  {isOpen ? "Hide" : "Show"}
                 </button>
                 {isOpen && (
                   <ul className="members">
                     {d.copies.map((c, i) => (
                       <li key={c.path} className="member" data-keep={i === 0 || undefined}>
-                        <span className="member-flag">{i === 0 ? "Keeps" : "Goes"}</span>
+                        <span className="member-flag">{i === 0 ? "Keep" : "Remove"}</span>
                         <button className="path press" onClick={() => p.onReveal(c.path)} title={c.path}>
                           {shortPath(c.path)}
                         </button>
@@ -213,10 +219,10 @@ export function Strip(p: Props) {
 
         {p.scan && (
           <footer className="strip-foot">
-            Read {p.scan.files.toLocaleString()} files in {Math.round(p.scan.tookMs / 1000)} s
-            {p.scan.unreadable > 0 && `, ${p.scan.unreadable.toLocaleString()} folders Windows keeps private weren't counted`}
-            {p.scan.elevated ? ". Running as administrator." : "."}
-            {!p.live && " This is a made-up drive: open the desktop app to see yours."}
+            Looked at {p.scan.files.toLocaleString()} files in {Math.round(p.scan.tookMs / 1000)} seconds
+            {p.scan.unreadable > 0 && `. ${p.scan.unreadable.toLocaleString()} folders are private to Windows and weren't counted`}
+            {p.scan.elevated ? ". Strata is running with admin permission." : "."}
+            {!p.live && " This is a sample drive. Open the Strata app to see your own."}
           </footer>
         )}
       </div>

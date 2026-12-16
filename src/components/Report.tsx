@@ -12,12 +12,12 @@ interface Props {
 }
 
 const KIND_TITLE: Record<Reason["kind"], string> = {
-  admin: "Needs an administrator",
-  inUse: "In use right now",
-  docker: "Docker",
-  kept: "Stays on purpose",
+  admin: "Needs admin permission",
+  inUse: "Open in another app",
+  docker: "Docker needs one more step",
+  kept: "Kept on purpose",
   cancelled: "Cancelled",
-  other: "Windows refused",
+  other: "Windows wouldn't allow it",
 };
 
 export function ReportView({ report, adminState, onFinishAdmin, onCheckFinished, onRetry, onBack }: Props) {
@@ -47,14 +47,14 @@ export function ReportView({ report, adminState, onFinishAdmin, onCheckFinished,
       <header className="report-head">
         {allGone ? (
           <h2>
-            All of it. <b>{size(r.cleared)}</b> is free again.
+            Done. <b>{size(r.cleared)}</b> is free again.
           </h2>
         ) : (
           <h2>
-            Cleared <b>{size(r.cleared)}</b> of {size(r.expected)}
+            Freed up <b>{size(r.cleared)}</b> of {size(r.expected)}
           </h2>
         )}
-        <div className="report-bar" role="img" aria-label={`${size(r.cleared)} cleared, ${size(r.left)} not cleared`}>
+        <div className="report-bar" role="img" aria-label={`${size(r.cleared)} freed, ${size(r.left)} not freed`}>
           <span className="seg seg-cleared" style={{ ["--w" as string]: r.cleared / whole }} />
           {r.recycled > 0 && <span className="seg seg-recycled" style={{ ["--w" as string]: r.recycled / whole }} />}
           {r.left > 0 && <span className="seg seg-left" style={{ ["--w" as string]: r.left / whole }} />}
@@ -64,7 +64,7 @@ export function ReportView({ report, adminState, onFinishAdmin, onCheckFinished,
             Expected <b>{size(r.expected)}</b>
           </span>
           <span className="k-cleared">
-            Cleared <b>{size(r.cleared)}</b>
+            Freed <b>{size(r.cleared)}</b>
           </span>
           {r.recycled > 0 && (
             <span className="k-recycled">
@@ -72,14 +72,14 @@ export function ReportView({ report, adminState, onFinishAdmin, onCheckFinished,
             </span>
           )}
           <span className={r.left > 0 ? "k-left" : "quiet"}>
-            Not cleared <b>{size(r.left)}</b>
+            Not freed <b>{size(r.left)}</b>
           </span>
         </p>
         <p className="report-free">
           Free space went from {size(r.freeBefore)} to <b>{size(r.freeAfter)}</b>.
-          {r.finishedAsAdmin && " The administrator pass has run."}
+          {r.finishedAsAdmin && " The admin step is done."}
         </p>
-        {r.recycled > 0 && <p className="report-note">The extra copies are in the Recycle Bin, so nothing is lost by mistake. Empty it when you're sure, and that space is free too.</p>}
+        {r.recycled > 0 && <p className="report-note">The extra copies are in the Recycle Bin, so you can still get them back. Empty the Recycle Bin when you're sure, and that space is freed too.</p>}
       </header>
 
       {order
@@ -110,20 +110,20 @@ export function ReportView({ report, adminState, onFinishAdmin, onCheckFinished,
               {kind === "admin" && r.adminCanFinish && (
                 <div className="finish">
                   <button className="finish-btn press" disabled={adminState === "waiting"} onClick={onFinishAdmin}>
-                    {adminState === "waiting" ? "Waiting for Windows to ask you…" : `Finish as admin, ${size(bytes)}`}
+                    {adminState === "waiting" ? "Windows is asking for permission…" : `Finish with admin permission (${size(bytes)})`}
                   </button>
-                  {adminState === "cancelled" && <p className="finish-note">The admin prompt was cancelled. Press again when you're ready.</p>}
-                  {adminState === "failed" && <p className="finish-note">That didn't work. You can run it by hand below.</p>}
+                  {adminState === "cancelled" && <p className="finish-note">You said no to the Windows prompt. Press again when you're ready.</p>}
+                  {adminState === "failed" && <p className="finish-note">That didn't work. You can do it yourself below.</p>}
                   {r.finishCommand && (
                     <div className="by-hand">
-                      <p>Or do it yourself: open PowerShell as administrator and paste this.</p>
+                      <p>Or do it yourself: right-click the Start button, choose Terminal (Admin), paste this and press Enter.</p>
                       <code>{r.finishCommand}</code>
                       <div className="by-hand-actions">
                         <button className="link press" onClick={copy}>
                           {copied ? "Copied" : "Copy"}
                         </button>
                         <button className="link press" onClick={onCheckFinished}>
-                          I've run it
+                          I've done it
                         </button>
                       </div>
                     </div>
@@ -141,7 +141,7 @@ export function ReportView({ report, adminState, onFinishAdmin, onCheckFinished,
 
       <section className="report-all">
         <button className="link press" onClick={() => setShowAll(!showAll)}>
-          {showAll ? "Hide the full list" : `Everything you picked, ${plural(r.items.length, "item")}`}
+          {showAll ? "Hide the full list" : `Show everything you picked (${r.items.length})`}
         </button>
         {showAll && (
           <ul className="leftover-items">
@@ -149,7 +149,7 @@ export function ReportView({ report, adminState, onFinishAdmin, onCheckFinished,
               <li key={i.id} data-done={i.left === 0 || undefined}>
                 <span className="li-title">{i.title}</span>
                 <span className="li-bar" style={{ ["--w" as string]: i.cleared / Math.max(1, i.expected) }} />
-                <span className="li-size">{i.left === 0 ? (i.recycled ? "in the bin" : size(i.cleared)) : `${size(i.left)} left`}</span>
+                <span className="li-size">{i.left === 0 ? (i.recycled ? "in Recycle Bin" : size(i.cleared)) : `${size(i.left)} left`}</span>
                 {i.left > 0 && i.reasons[0]?.paths[0] && <span className="li-path">{shortPath(i.reasons[0].paths[0])}</span>}
               </li>
             ))}
@@ -158,7 +158,7 @@ export function ReportView({ report, adminState, onFinishAdmin, onCheckFinished,
       </section>
 
       <button className="back press" onClick={onBack}>
-        Back to what's left
+        See what's left
       </button>
     </div>
   );

@@ -45,7 +45,7 @@ interface Placed extends Slice {
   height: number;
 }
 
-const LAYER_NAME = { 1: TIER_SHORT[1], 2: TIER_SHORT[2], 3: TIER_SHORT[3], copies: "Copies" } as const;
+const LAYER_NAME = { 1: TIER_SHORT[1], 2: TIER_SHORT[2], 3: TIER_SHORT[3], copies: "Duplicates" } as const;
 
 /** Spreads labels so none overlap, keeping each as close to its own height as it can. */
 function spread(wanted: number[], gap: number, height: number): number[] {
@@ -153,8 +153,8 @@ export function Core(p: Props) {
         {(layered || scanning) && rockPx > 18 && (
           <div className="band-label k-rock" style={{ top: labelYs[labelYs.length - 1] }}>
             <span className="band-text">
-              <span className="band-name">Stays</span>
-              <span className="band-size">{layered ? size(p.kept) : "reading…"}</span>
+              <span className="band-name">Kept</span>
+              <span className="band-size">{layered ? size(p.kept) : "checking…"}</span>
             </span>
           </div>
         )}
@@ -224,14 +224,14 @@ export function Core(p: Props) {
         )}
         {(showAfter || cleaning) && (
           <div className="mark mark-after" style={{ top: afterTop }}>
-            <span className="mark-sub">After</span>
+            <span className="mark-sub">After freeing</span>
             <span className="mark-num after-num">
               {sizeParts(p.afterFree)[0]}
               <small>{sizeParts(p.afterFree)[1]}</small>
             </span>
             <HoldButton
-              label={`Hold to clear ${size(p.pickedBytes)}`}
-              busyLabel={p.progress && p.progress.phase === "clean" ? `Clearing ${p.progress.done} of ${p.progress.total}` : "Clearing…"}
+              label={`Hold to free up ${size(p.pickedBytes)}`}
+              busyLabel={p.progress && p.progress.phase === "clean" ? `Freeing up ${p.progress.done} of ${p.progress.total}` : "Freeing up…"}
               busy={cleaning}
               progress={cleaning && p.progress?.total ? p.progress.done / p.progress.total : 0}
               onDone={p.onClean}
@@ -241,17 +241,17 @@ export function Core(p: Props) {
         {p.report && expectedLeft > 0 && (
           <div className="mark mark-ghost" style={{ top: Math.max(H - (surface - expectedLeft * scale), nowTop + 58) }}>
             <span className="mark-sub">
-              {size(expectedLeft)} wasn't cleared
+              {size(expectedLeft)} couldn't be freed
             </span>
           </div>
         )}
         {scanning && (
           <div className="mark mark-scan" style={{ top: Math.min(H - usedPx * scanFrac, H - 20) }}>
             {p.phase === "sorting" ? (
-              <span className="mark-sub">Sorting into layers…</span>
+              <span className="mark-sub">Sorting what it found…</span>
             ) : (
               <>
-                <span className="mark-sub">Reading {drive}</span>
+                <span className="mark-sub">Looking through {drive}</span>
                 <span className="mark-detail">
                   {size(p.progress?.done ?? 0)} of {size(used)}
                   {p.progress?.label ? ` · ${Number(p.progress.label).toLocaleString()} files` : ""}
@@ -262,7 +262,7 @@ export function Core(p: Props) {
         )}
         {p.copyProgress && p.phase === "ready" && (
           <div className="mark mark-copies" style={{ top: H - rockPx }}>
-            <span className="mark-detail">Looking for copies {Math.round((p.copyProgress.done / Math.max(1, p.copyProgress.total)) * 100)}%</span>
+            <span className="mark-detail">Looking for duplicates {Math.round((p.copyProgress.done / Math.max(1, p.copyProgress.total)) * 100)}%</span>
           </div>
         )}
         {hovered && (
