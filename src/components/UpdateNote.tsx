@@ -1,14 +1,13 @@
 import { Fragment, useEffect, useState } from "react";
 import { VERSION, acknowledgeUpdate, parts, pendingUpdate } from "../version";
 import { SPLASH_GONE, splashShowing } from "../splash";
-import { Chevron } from "./VersionMark";
 
 /**
  * Said once after an update, on the main screen.
  *
- * The version is three numbers on three chevrons, so an update is Spacey doing what it does: the
- * chevron carrying the old number drops into the free-space line, and the new one drops in from
- * above. The note says in plain words what the update brought, and stays until it is acknowledged.
+ * The version is three numbered tiles, so an update is Spacey doing what it does: the tile for the
+ * number that changed turns over to its new number and gets picked, in amber. The note says in plain
+ * words what the update brought, and stays until it is acknowledged.
  * It rises out of the version mark in the corner, with a line down to it.
  */
 export function UpdateNote() {
@@ -60,31 +59,26 @@ export function UpdateNote() {
         Updated
         <span className="unote-from">from {update.from}</span>
       </p>
-      <div className="unote-ver" aria-hidden>
-        <span className="unote-row">
-          {now.map((n, i) => {
-            const moved = was[i] !== n;
-            return (
-              <Fragment key={i}>
-                {i > 0 && <span className="unote-dot">.</span>}
-                <span className="unote-cell" data-tier={i + 1} data-moved={moved || undefined} style={{ ["--i" as string]: i }}>
-                  {moved && (
-                    <span className="unote-n unote-old">
-                      <Chevron className="unote-chev" />
-                      <b>{was[i]}</b>
-                    </span>
-                  )}
-                  <span className="unote-n unote-new">
-                    <Chevron className="unote-chev" />
-                    <b>{n}</b>
+      <span className="vtiles unote-tiles" aria-hidden>
+        {now.map((n, i) => {
+          const moved = was[i] !== n;
+          return (
+            <Fragment key={i}>
+              {i > 0 && <i>.</i>}
+              <span className="vtile" data-tier={i + 1} data-moved={moved || undefined}>
+                {moved ? (
+                  <span className="vflip">
+                    <b className="vflip-out">{was[i]}</b>
+                    <b className="vflip-in">{n}</b>
                   </span>
-                </span>
-              </Fragment>
-            );
-          })}
-        </span>
-        <span className="unote-line" />
-      </div>
+                ) : (
+                  <b>{n}</b>
+                )}
+              </span>
+            </Fragment>
+          );
+        })}
+      </span>
       <p className="unote-name">Spacey {VERSION}</p>
       {update.lines.length > 0 && (
         <ul className="unote-list">

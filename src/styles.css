@@ -1266,125 +1266,107 @@ button:disabled {
 
 /* ---------- The version ---------- */
 /*
- * Bottom left, made from what Spacey does. It reads plainly, 0.1.0, each number carrying a tier
- * chevron, all standing on the amber free-space line. Pointed at, the chevrons drop into the line
- * one by one, the way Spacey frees space: the line flashes as each lands and stretches as the name
- * arrives, so it reads "Spacey 0.1.0".
+ * Bottom left, made from picking tiers: just the three numbers, each on a small tile in its tier's
+ * colour. Pointed at, "Spacey version" appears above them and the tiles get picked one by one, in
+ * the amber that picked things turn in Spacey.
  */
 .vmark {
   position: absolute;
   z-index: 20;
   left: 22px;
-  bottom: 8px;
-  display: grid;
-  justify-items: stretch;
-  padding: 4px 10px 4px 0;
-  font-family: var(--display);
-  font-size: 11px;
+  bottom: 12px;
+  padding: 4px 8px 2px 0;
   color: var(--text);
-  opacity: 0.62;
   cursor: default;
   user-select: none;
-  transition: opacity 220ms ease;
+  outline: none;
 }
-.vmark-row {
-  display: flex;
-  align-items: flex-end;
-}
-.vmark-n {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-}
-.vmark-n b {
-  font-weight: 600;
-  line-height: 14px;
-}
-/* The three numbers carry the three tiers: lilac, rose and blue, like the logo's chevrons. */
-:is(.vmark-n, .unote-cell)[data-tier="1"] svg {
-  color: var(--t1);
-}
-:is(.vmark-n, .unote-cell)[data-tier="2"] svg {
-  color: var(--t2);
-}
-:is(.vmark-n, .unote-cell)[data-tier="3"] svg {
-  color: var(--t3);
-}
-.vmark-chev {
-  width: 10px;
-  height: 7px;
-  overflow: visible;
+.vmark-cap {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  font: 800 9px/12px var(--sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--amber);
+  opacity: 0;
+  translate: 0 5px;
+  pointer-events: none;
   transition:
-    translate 420ms cubic-bezier(0.55, 0, 0.4, 1),
-    opacity 420ms ease-in;
+    opacity 200ms ease,
+    translate 260ms var(--ease);
+}
+.vmark:hover .vmark-cap,
+.vmark:focus-visible .vmark-cap {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* The tiles, here and in the update note. */
+.vtiles {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.vtiles > i {
+  font: 600 13.5px/1 var(--display);
+  font-style: normal;
+  opacity: 0.5;
+}
+.vtile {
+  --tile: var(--t1);
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 24px;
+  padding: 0 6px 2px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--tile) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tile) 30%, transparent);
+  color: var(--tile);
+  font: 600 13.5px/1 var(--display);
+  transition:
+    background 250ms,
+    color 250ms,
+    box-shadow 250ms,
+    translate 250ms var(--ease);
+}
+.vtile[data-tier="2"] {
+  --tile: var(--t2);
+}
+.vtile[data-tier="3"] {
+  --tile: var(--t3);
+}
+.vtile b {
+  font-weight: 600;
+}
+/* Each tile's tier colour runs along its foot, like the edge the tiers have in the list. */
+.vtile::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--tile);
+  transition: opacity 200ms;
+}
+.vmark:hover .vtile,
+.vmark:focus-visible .vtile {
+  background: var(--amber);
+  color: #2a1408;
+  box-shadow:
+    0 0 0 1px var(--amber),
+    0 6px 16px -6px var(--amber);
+  translate: 0 -2px;
   transition-delay: calc(var(--i) * 110ms);
 }
-.vmark-dot {
-  padding: 0 1px;
-  line-height: 14px;
-  opacity: 0.55;
-}
-/* The name waits at zero width, and grows in once the chevrons have landed. */
-.vmark-name {
-  display: grid;
-  grid-template-columns: 0fr;
+.vmark:hover .vtile::before,
+.vmark:focus-visible .vtile::before {
   opacity: 0;
-  font-family: var(--sans);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 14px;
-  transition:
-    grid-template-columns 380ms var(--ease),
-    opacity 240ms ease;
-}
-.vmark-name > span {
-  overflow: hidden;
-  white-space: nowrap;
-}
-.vmark-line {
-  height: 3px;
-  margin-top: 4px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #ffd08a, #ff8f3a);
-  transform-origin: left center;
-}
-.vmark:hover {
-  opacity: 1;
-}
-.vmark:hover .vmark-chev {
-  translate: 0 21px;
-  opacity: 0;
-}
-.vmark:hover .vmark-name {
-  grid-template-columns: 1fr;
-  opacity: 1;
-  transition-delay: 380ms;
-}
-.vmark:hover .vmark-line {
-  animation: vmark-land 1100ms ease-out both;
-}
-/* One flash for each chevron as it lands, like the logo's line. */
-@keyframes vmark-land {
-  0%,
-  30% {
-    filter: none;
-    box-shadow: none;
-  }
-  36%,
-  46%,
-  56% {
-    filter: brightness(1.45);
-    box-shadow: 0 0 10px 1px rgb(255 162 74 / 0.7);
-  }
-  41%,
-  51% {
-    filter: brightness(1.15);
-    box-shadow: 0 0 6px rgb(255 162 74 / 0.45);
-  }
-  100% {
-    filter: none;
-    box-shadow: 0 0 6px rgb(255 162 74 / 0.35);
-  }
 }
 
 /* ---------- Said once after an update ---------- */
@@ -1392,7 +1374,7 @@ button:disabled {
   position: absolute;
   z-index: 40;
   left: 22px;
-  bottom: 52px;
+  bottom: 54px;
   width: 300px;
   padding: 18px 18px 16px;
   border-radius: 18px;
@@ -1403,7 +1385,7 @@ button:disabled {
   box-shadow:
     0 0 0 4px color-mix(in srgb, var(--t1) 9%, transparent),
     0 24px 60px -20px rgb(0 0 0 / 0.85);
-  transform-origin: 9px calc(100% + 34px);
+  transform-origin: 12px calc(100% + 34px);
   transition:
     opacity 260ms ease,
     scale 420ms var(--ease),
@@ -1441,8 +1423,8 @@ button:disabled {
 }
 .unote-pulse {
   position: relative;
-  width: 12px;
-  height: 3px;
+  width: 7px;
+  height: 7px;
   border-radius: 2px;
   background: var(--amber);
 }
@@ -1461,95 +1443,74 @@ button:disabled {
   }
   100% {
     opacity: 0;
-    scale: 2.2 3;
+    scale: 2.6;
   }
 }
-/* The new version, big: each number on its chevron, standing on the line. */
-.unote-ver {
-  display: inline-grid;
+/* The new version as big tiles. The one that changed turns over, then gets picked in amber. */
+.unote-tiles {
   margin-top: 14px;
-  font-family: var(--display);
-  font-size: 28px;
-  font-weight: 600;
-  color: var(--text);
+  gap: 5px;
 }
-.unote-row {
-  display: flex;
-  align-items: flex-end;
+.unote-tiles > i {
+  font-size: 22px;
 }
-.unote-dot {
-  padding: 0 2px;
-  line-height: 34px;
-  opacity: 0.5;
+.unote-tiles .vtile {
+  min-width: 38px;
+  height: 42px;
+  padding: 0 10px 3px;
+  border-radius: 10px;
+  font-size: 22px;
 }
-.unote-cell {
-  display: grid;
+.unote-tiles .vtile::before {
+  height: 3px;
 }
-.unote-n {
-  grid-area: 1 / 1;
-  display: grid;
-  justify-items: center;
-  gap: 4px;
+.vtile[data-moved] {
+  animation: vtile-pick 360ms ease 1.15s both;
 }
-.unote-n b {
-  font-weight: 600;
-  line-height: 34px;
+.vtile[data-moved]::before {
+  animation: vtile-foot 360ms ease 1.15s both;
 }
-.unote-chev {
-  width: 18px;
-  height: 12px;
-  overflow: visible;
-}
-.unote-line {
-  height: 4px;
-  margin-top: 6px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #ffd08a, #ff8f3a);
-}
-/* The number that changed: the old one drops into the line, the new one drops in from above. */
-.unote-old {
-  animation: unote-drop-out 560ms cubic-bezier(0.55, 0, 0.4, 1) 900ms both;
-}
-[data-moved] .unote-new {
-  animation: unote-drop-in 560ms var(--ease) 1350ms both;
-}
-[data-moved] .unote-new b {
-  color: var(--amber);
-}
-[data-moved] + .unote-dot + [data-moved] .unote-old {
-  animation-delay: 1050ms;
-}
-[data-moved] + .unote-dot + [data-moved] .unote-new {
-  animation-delay: 1500ms;
-}
-@keyframes unote-drop-out {
+@keyframes vtile-pick {
   to {
-    translate: 0 40px;
+    background: var(--amber);
+    color: #2a1408;
+    box-shadow:
+      0 0 0 1px var(--amber),
+      0 8px 20px -8px var(--amber);
+  }
+}
+@keyframes vtile-foot {
+  to {
     opacity: 0;
   }
 }
-@keyframes unote-drop-in {
+.vflip {
+  display: grid;
+  overflow: hidden;
+}
+.vflip > b {
+  grid-area: 1 / 1;
+}
+.vflip-out {
+  animation: vflip-out 450ms cubic-bezier(0.55, 0, 0.4, 1) 0.6s both;
+}
+.vflip-in {
+  animation: vflip-in 520ms var(--ease) 0.9s both;
+}
+@keyframes vflip-out {
+  to {
+    translate: 0 -110%;
+    opacity: 0;
+  }
+}
+@keyframes vflip-in {
   from {
-    translate: 0 -30px;
+    translate: 0 110%;
     opacity: 0;
-  }
-}
-.unote-ver:has([data-moved]) .unote-line {
-  animation: unote-land 1.2s ease-out 1300ms both;
-}
-@keyframes unote-land {
-  0%,
-  100% {
-    filter: none;
-    box-shadow: none;
-  }
-  20% {
-    filter: brightness(1.45);
-    box-shadow: 0 0 14px 2px rgb(255 162 74 / 0.7);
   }
 }
 .unote-name {
-  margin-top: 8px;
+  margin-top: 10px;
   font-size: 13.5px;
   color: var(--muted);
 }
@@ -1599,10 +1560,10 @@ button:disabled {
 }
 .unote-stem {
   position: absolute;
-  left: 9px;
+  left: 12px;
   top: 100%;
   width: 1px;
-  height: 34px;
+  height: 36px;
   background: linear-gradient(to bottom, color-mix(in srgb, var(--amber) 50%, transparent), var(--amber));
 }
 
