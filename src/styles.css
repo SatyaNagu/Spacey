@@ -1304,3 +1304,5 @@ button:disabled {
     animation-duration: 1ms !important;
   }
 }
+    /* Or a looping animation would restart on every frame: flicker, and work for nothing. */
+    animation-iteration-count: 1 !important;
