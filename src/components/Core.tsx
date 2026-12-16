@@ -129,7 +129,8 @@ export function Core(p: Props) {
 
   // Right-hand marks: where the surface is now, and where it will settle.
   const nowTop = H - (layered ? surface : usedPx);
-  const showAfter = p.phase === "ready" && p.pickedBytes > 0;
+  // After a clean the report stays up, but picking more brings the button back for another round.
+  const showAfter = (p.phase === "ready" || p.phase === "report") && p.pickedBytes > 0;
   const cleaning = p.phase === "cleaning";
   const afterTop = Math.max(H - afterY, nowTop + 74);
   const expectedLeft = p.report ? p.report.left : 0;
