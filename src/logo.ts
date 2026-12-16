@@ -56,7 +56,8 @@ const tileFrame = `<rect x="1.5" y="1.5" width="253" height="253" rx="56.5" fill
 //
 // Moving a shape inside an SVG makes the browser paint the whole picture again on every frame,
 // blur included. Moving a whole layer does not: the graphics card slides and fades layers that were
-// painted once, so the logo can loop all day for next to no work, on any Windows PC.
+// painted once, so the logo can loop all day for next to no work, on any Windows PC. In the app,
+// logoClock.ts also sets the pace, 30 steps a second, and stops it while the window is away.
 // ---------------------------------------------------------------------------------------------
 
 const pct = (units: number) => `${((units / 256) * 100).toFixed(3)}%`;
@@ -69,6 +70,8 @@ export const LOGO_LAYER_CSS = [
   // The mark alone is framed close around the chevrons and the line, like the 48 22 160 196 view.
   `.sl-mark .sl-f{inset:auto;left:-15.306%;top:-11.224%;width:130.612%;height:130.612%}`,
   `.sl-f>svg,.sl-l{position:absolute;inset:0;width:100%;height:100%}`,
+  // Each moving piece keeps a layer of its own, so moving it never paints anything again.
+  `.sl-l{will-change:transform,opacity}`,
   `.sl svg{display:block;width:100%;height:100%;overflow:visible}`,
   `.sl-c{animation:${LOOP_MS}ms ${EASE} infinite}`,
   ...CHEVRONS.map((c, i) => `.sl-c${c.n}{animation-name:sl-d${c.n};animation-delay:${CHEVRON_DELAY_MS[i]}ms}`),
@@ -77,8 +80,6 @@ export const LOGO_LAYER_CSS = [
   ...CHEVRONS.map((c) => dropKeyframes(c.n, c.drop)),
   `@keyframes sl-land{0%,30%,46%,70%,100%{transform:none}36%{transform:scaleX(1.12)}56%{transform:scaleX(1.08)}}`,
   `@keyframes sl-flash{0%,30%,70%,100%{transform:none;opacity:0}36%{transform:scaleX(1.12);opacity:1}46%{transform:none;opacity:.57}56%{transform:scaleX(1.08);opacity:1}}`,
-  // While the window is minimised or hidden the logo waits, so it costs nothing at all.
-  `html.sl-hold .sl-l{animation-play-state:paused}`,
   `.sl-still .sl-l{animation:none}`,
   `@media (prefers-reduced-motion:reduce){.sl-l{animation:none}}`,
 ].join("\n");
