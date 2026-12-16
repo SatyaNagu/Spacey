@@ -9,7 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "check:picks": "node --experimental-strip-types --no-warnings dev/check-picks.mjs",
-    "logos": "python logos/make.py && node logos/gif.mjs",
+    "logos": "node --experimental-strip-types --no-warnings logos/make.mjs && node logos/gif.mjs",
     "tauri": "tauri"
   },
   "dependencies": {
