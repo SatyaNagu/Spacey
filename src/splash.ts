@@ -9,6 +9,10 @@ const LOOPS = 2;
 /** The last chevron starts this much later, so a loop is only whole once it is back in place too. */
 const LAST = CHEVRON_DELAY_MS[CHEVRON_DELAY_MS.length - 1];
 
+/** Sent on the window once the opening screen has gone, so nothing plays unseen beneath it. */
+export const SPLASH_GONE = "spacey:splash-gone";
+export const splashShowing = () => document.getElementById("splash") !== null;
+
 export function hideSplash(): void {
   const el = document.getElementById("splash");
   if (!el || el.dataset.leaving) return;
@@ -16,7 +20,10 @@ export function hideSplash(): void {
 
   const leave = () => {
     el.classList.add("out");
-    window.setTimeout(() => el.remove(), 500);
+    window.setTimeout(() => {
+      el.remove();
+      window.dispatchEvent(new Event(SPLASH_GONE));
+    }, 500);
   };
   const anims = el.getAnimations({ subtree: true });
   // The top chevron's own clock: how long the animation has played on screen.

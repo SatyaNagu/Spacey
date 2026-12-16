@@ -1264,6 +1264,348 @@ button:disabled {
   background: rgb(255 255 255 / 0.05);
 }
 
+/* ---------- The version ---------- */
+/*
+ * Bottom left, made from what Spacey does. It reads plainly, 0.1.0, each number carrying a tier
+ * chevron, all standing on the amber free-space line. Pointed at, the chevrons drop into the line
+ * one by one, the way Spacey frees space: the line flashes as each lands and stretches as the name
+ * arrives, so it reads "Spacey 0.1.0".
+ */
+.vmark {
+  position: absolute;
+  z-index: 20;
+  left: 22px;
+  bottom: 8px;
+  display: grid;
+  justify-items: stretch;
+  padding: 4px 10px 4px 0;
+  font-family: var(--display);
+  font-size: 11px;
+  color: var(--text);
+  opacity: 0.62;
+  cursor: default;
+  user-select: none;
+  transition: opacity 220ms ease;
+}
+.vmark-row {
+  display: flex;
+  align-items: flex-end;
+}
+.vmark-n {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.vmark-n b {
+  font-weight: 600;
+  line-height: 14px;
+}
+/* The three numbers carry the three tiers: lilac, rose and blue, like the logo's chevrons. */
+:is(.vmark-n, .unote-cell)[data-tier="1"] svg {
+  color: var(--t1);
+}
+:is(.vmark-n, .unote-cell)[data-tier="2"] svg {
+  color: var(--t2);
+}
+:is(.vmark-n, .unote-cell)[data-tier="3"] svg {
+  color: var(--t3);
+}
+.vmark-chev {
+  width: 10px;
+  height: 7px;
+  overflow: visible;
+  transition:
+    translate 420ms cubic-bezier(0.55, 0, 0.4, 1),
+    opacity 420ms ease-in;
+  transition-delay: calc(var(--i) * 110ms);
+}
+.vmark-dot {
+  padding: 0 1px;
+  line-height: 14px;
+  opacity: 0.55;
+}
+/* The name waits at zero width, and grows in once the chevrons have landed. */
+.vmark-name {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 14px;
+  transition:
+    grid-template-columns 380ms var(--ease),
+    opacity 240ms ease;
+}
+.vmark-name > span {
+  overflow: hidden;
+  white-space: nowrap;
+}
+.vmark-line {
+  height: 3px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ffd08a, #ff8f3a);
+  transform-origin: left center;
+}
+.vmark:hover {
+  opacity: 1;
+}
+.vmark:hover .vmark-chev {
+  translate: 0 21px;
+  opacity: 0;
+}
+.vmark:hover .vmark-name {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  transition-delay: 380ms;
+}
+.vmark:hover .vmark-line {
+  animation: vmark-land 1100ms ease-out both;
+}
+/* One flash for each chevron as it lands, like the logo's line. */
+@keyframes vmark-land {
+  0%,
+  30% {
+    filter: none;
+    box-shadow: none;
+  }
+  36%,
+  46%,
+  56% {
+    filter: brightness(1.45);
+    box-shadow: 0 0 10px 1px rgb(255 162 74 / 0.7);
+  }
+  41%,
+  51% {
+    filter: brightness(1.15);
+    box-shadow: 0 0 6px rgb(255 162 74 / 0.45);
+  }
+  100% {
+    filter: none;
+    box-shadow: 0 0 6px rgb(255 162 74 / 0.35);
+  }
+}
+
+/* ---------- Said once after an update ---------- */
+.unote {
+  position: absolute;
+  z-index: 40;
+  left: 22px;
+  bottom: 52px;
+  width: 300px;
+  padding: 18px 18px 16px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--t1) 50%, var(--line));
+  background:
+    radial-gradient(120% 90% at 0% 100%, rgb(255 162 74 / 0.12), transparent 70%),
+    color-mix(in srgb, var(--panel) 95%, transparent);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--t1) 9%, transparent),
+    0 24px 60px -20px rgb(0 0 0 / 0.85);
+  transform-origin: 9px calc(100% + 34px);
+  transition:
+    opacity 260ms ease,
+    scale 420ms var(--ease),
+    translate 420ms var(--ease);
+}
+@starting-style {
+  .unote {
+    opacity: 0;
+    scale: 0.6;
+    translate: 0 14px;
+  }
+}
+.unote[data-closing] {
+  opacity: 0;
+  scale: 0.6;
+  translate: 0 14px;
+  transition-duration: 220ms;
+}
+.unote-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.unote-from {
+  margin-left: auto;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--muted);
+}
+.unote-pulse {
+  position: relative;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--amber);
+}
+.unote-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--amber);
+  animation: unote-pulse 1.8s ease-out infinite;
+}
+@keyframes unote-pulse {
+  0% {
+    opacity: 0.7;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 2.2 3;
+  }
+}
+/* The new version, big: each number on its chevron, standing on the line. */
+.unote-ver {
+  display: inline-grid;
+  margin-top: 14px;
+  font-family: var(--display);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text);
+}
+.unote-row {
+  display: flex;
+  align-items: flex-end;
+}
+.unote-dot {
+  padding: 0 2px;
+  line-height: 34px;
+  opacity: 0.5;
+}
+.unote-cell {
+  display: grid;
+}
+.unote-n {
+  grid-area: 1 / 1;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.unote-n b {
+  font-weight: 600;
+  line-height: 34px;
+}
+.unote-chev {
+  width: 18px;
+  height: 12px;
+  overflow: visible;
+}
+.unote-line {
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #ffd08a, #ff8f3a);
+}
+/* The number that changed: the old one drops into the line, the new one drops in from above. */
+.unote-old {
+  animation: unote-drop-out 560ms cubic-bezier(0.55, 0, 0.4, 1) 900ms both;
+}
+[data-moved] .unote-new {
+  animation: unote-drop-in 560ms var(--ease) 1350ms both;
+}
+[data-moved] .unote-new b {
+  color: var(--amber);
+}
+[data-moved] + .unote-dot + [data-moved] .unote-old {
+  animation-delay: 1050ms;
+}
+[data-moved] + .unote-dot + [data-moved] .unote-new {
+  animation-delay: 1500ms;
+}
+@keyframes unote-drop-out {
+  to {
+    translate: 0 40px;
+    opacity: 0;
+  }
+}
+@keyframes unote-drop-in {
+  from {
+    translate: 0 -30px;
+    opacity: 0;
+  }
+}
+.unote-ver:has([data-moved]) .unote-line {
+  animation: unote-land 1.2s ease-out 1300ms both;
+}
+@keyframes unote-land {
+  0%,
+  100% {
+    filter: none;
+    box-shadow: none;
+  }
+  20% {
+    filter: brightness(1.45);
+    box-shadow: 0 0 14px 2px rgb(255 162 74 / 0.7);
+  }
+}
+.unote-name {
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.unote-list {
+  display: grid;
+  gap: 7px;
+  margin: 14px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text);
+}
+.unote-list li {
+  position: relative;
+  padding-left: 18px;
+}
+/* Each line gets a small chevron, the logo's own shape. */
+.unote-list li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0.3em;
+  width: 6px;
+  height: 6px;
+  rotate: 45deg;
+  border: solid var(--t1);
+  border-width: 0 2.5px 2.5px 0;
+}
+.unote-ok {
+  display: flex;
+  width: 100%;
+  height: 40px;
+  margin-top: 16px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--t1);
+  color: var(--ink);
+  font: 700 14px var(--sans);
+  cursor: pointer;
+}
+.unote-ok:hover {
+  filter: brightness(1.08);
+}
+.unote-stem {
+  position: absolute;
+  left: 9px;
+  top: 100%;
+  width: 1px;
+  height: 34px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--amber) 50%, transparent), var(--amber));
+}
+
 /* ---------- Other window sizes ---------- */
 @media (max-width: 1180px) {
   .core {
@@ -1302,7 +1644,7 @@ button:disabled {
   *::after {
     transition-duration: 1ms !important;
     animation-duration: 1ms !important;
-  }
-}
     /* Or a looping animation would restart on every frame: flicker, and work for nothing. */
     animation-iteration-count: 1 !important;
+  }
+}

@@ -5,6 +5,8 @@ import { Strip } from "./components/Strip";
 import { ReportView } from "./components/Report";
 import { DriveSwitch } from "./components/DriveSwitch";
 import { Logo } from "./components/Logo";
+import { UpdateNote } from "./components/UpdateNote";
+import { VersionMark } from "./components/VersionMark";
 import { hideSplash } from "./splash";
 import type { Drive, DupSet, Group, Item, ItemReport, Progress, Report, ScanResult } from "./types";
 import { parsePicks } from "./pick";
@@ -369,6 +371,8 @@ export default function App() {
           </p>
         )}
       </section>
+      <VersionMark />
+      <UpdateNote />
     </div>
   );
 }
