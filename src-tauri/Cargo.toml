@@ -1,5 +1,5 @@
 [package]
-name = "strata"
+name = "spacey"
 version = "0.1.0"
 description = "See your drive in layers, pick what goes, and get the space back"
 authors = ["SatyaNagu"]
@@ -7,7 +7,7 @@ edition = "2024"
 rust-version = "1.92"
 
 [lib]
-name = "strata_lib"
+name = "spacey_lib"
 # A plain library is all a desktop app needs. The other kinds are for phones,
 # and the dynamic one would be packed into the Windows installer as a stray file.
 crate-type = ["rlib"]

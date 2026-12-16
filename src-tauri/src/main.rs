@@ -5,8 +5,8 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(|s| s.as_str()) {
         // The administrator copy that "Finish as admin" starts. It has no window.
-        Some("--finish") if args.len() >= 3 => std::process::exit(strata_lib::finish(&args[2])),
-        Some("--dump") => std::process::exit(strata_lib::dev_dump(&args[2..])),
-        _ => strata_lib::run(),
+        Some("--finish") if args.len() >= 3 => std::process::exit(spacey_lib::finish(&args[2])),
+        Some("--dump") => std::process::exit(spacey_lib::dev_dump(&args[2..])),
+        _ => spacey_lib::run(),
     }
 }

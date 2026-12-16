@@ -212,7 +212,7 @@ static SYSTEM_NAMES: &[&str] = &[
     "npm", "npmcache", "pip", "nuget", "yarn", "pnpm", "uv", "cargo", "rustup", "docker", "wsl", "nodejs", "git",
     "python", "java", "jetbrains", "vscode", "code", "cache", "config", "local", "dotnet", "android", "gradle", "m2",
     "nuget", "ipython", "jupyter", "conda", "matplotlib", "thumbnails", "continue", "copilot", "githubcopilot",
-    "claude", "claudecli", "claudecode", "codex", "openai", "strata", "regid199106commicrosoft", "whesvc",
+    "claude", "claudecli", "claudecode", "codex", "openai", "spacey", "regid199106commicrosoft", "whesvc",
     "fontconfig", "gtk30", "programsdata", "sophos", "package", "servicehub", "toastnotificationmanagercompat",
     "microsoftsdks", "windowskits", "sdks", "steam", "epic", "epicgames", "epicgameslauncher", "vulkanrt",
     "unrealenginelauncher", "electronicarts", "ea", "eagames", "eaanticheat", "eadesktop", "easyanticheat",

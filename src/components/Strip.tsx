@@ -221,8 +221,8 @@ export function Strip(p: Props) {
           <footer className="strip-foot">
             Looked at {p.scan.files.toLocaleString()} files in {Math.round(p.scan.tookMs / 1000)} seconds
             {p.scan.unreadable > 0 && `. ${p.scan.unreadable.toLocaleString()} folders are private to Windows and weren't counted`}
-            {p.scan.elevated ? ". Strata is running with admin permission." : "."}
-            {!p.live && " This is a sample drive. Open the Strata app to see your own."}
+            {p.scan.elevated ? ". Spacey is running with admin permission." : "."}
+            {!p.live && " This is a sample drive. Open the Spacey app to see your own."}
           </footer>
         )}
       </div>

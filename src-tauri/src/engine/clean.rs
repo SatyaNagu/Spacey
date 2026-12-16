@@ -332,7 +332,7 @@ impl Cleaner<'_> {
                 return report(item, before, vec![r]);
             }
             run_tool("wsl", &["--terminate", "docker-desktop"]);
-            let script = std::env::temp_dir().join("strata-compact.txt");
+            let script = std::env::temp_dir().join("spacey-compact.txt");
             let _ = fs::write(&script, format!("select vdisk file=\"{disk}\"\nattach vdisk readonly\ncompact vdisk\ndetach vdisk\nexit\n"));
             let (ok, out) = run_tool("diskpart", &["/s", &script.to_string_lossy()]);
             let after = fs::metadata(&disk).map(|m| m.len()).unwrap_or(before);
@@ -480,7 +480,7 @@ mod tests {
 
     #[test]
     fn a_tree_is_deleted_and_kept_names_stay() {
-        let base = std::env::temp_dir().join(format!("strata-test-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("spacey-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         fs::create_dir_all(base.join("cache").join("deep")).unwrap();
         fs::create_dir_all(base.join("cache").join("_Instances")).unwrap();
@@ -518,7 +518,7 @@ mod tests {
     #[test]
     fn a_locked_file_is_reported_in_use() {
         use std::os::windows::fs::OpenOptionsExt;
-        let base = std::env::temp_dir().join(format!("strata-lock-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("spacey-lock-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         fs::create_dir_all(&base).unwrap();
         let f = base.join("held.bin");

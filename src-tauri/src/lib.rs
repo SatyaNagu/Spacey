@@ -156,11 +156,11 @@ pub fn finish(job: &str) -> i32 {
     engine::elevate::finish_main(job)
 }
 
-/// `strata --dump <root> <out.json> [user]` scans without a window and writes what it found.
+/// `spacey --dump <root> <out.json> [user]` scans without a window and writes what it found.
 /// With a user name, `root` is a made-up drive laid out like a real one. For testing.
 pub fn dev_dump(args: &[String]) -> i32 {
     let (Some(root), Some(out)) = (args.first(), args.get(1)) else {
-        eprintln!("strata --dump <root> <out.json> [scratch-user]");
+        eprintln!("spacey --dump <root> <out.json> [scratch-user]");
         return 1;
     };
     let places = match args.get(2) {
@@ -207,5 +207,5 @@ pub fn run() {
         .manage(Arc::new(Shared::default()))
         .invoke_handler(tauri::generate_handler![drives, scan, cancel, find_copies, clean, finish_as_admin, check_finished, current, reveal])
         .run(tauri::generate_context!())
-        .expect("Strata could not start");
+        .expect("Spacey could not start");
 }

@@ -22,7 +22,7 @@ pub struct Job {
 }
 
 fn job_dir() -> PathBuf {
-    std::env::temp_dir().join("Strata")
+    std::env::temp_dir().join("Spacey")
 }
 
 pub fn write_job(items: Vec<Item>) -> Result<String, String> {
@@ -37,7 +37,7 @@ pub fn write_job(items: Vec<Item>) -> Result<String, String> {
 }
 
 fn exe() -> String {
-    std::env::current_exe().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|_| "strata.exe".into())
+    std::env::current_exe().map(|p| p.to_string_lossy().to_string()).unwrap_or_else(|_| "spacey.exe".into())
 }
 
 /// PowerShell's single quotes: a ' inside is written twice.

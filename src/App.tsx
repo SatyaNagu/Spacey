@@ -302,8 +302,8 @@ export default function App() {
     <div className="app" style={{ ["--air" as string]: airColour(total ? afterFree / total : 0.3) }}>
       <section className="stage">
         <header className="brand">
-          <img src="/strata.svg" alt="" className="logo" />
-          <span className="wordmark">strata</span>
+          <img src="/spacey.svg" alt="" className="logo" />
+          <span className="wordmark">spacey</span>
           <DriveSwitch drives={drives} root={root} free={free} scannedAt={scannedAt} busy={phase === "scanning" || phase === "sorting" || phase === "cleaning"} onChoose={chooseDrive} />
         </header>
         <Core

@@ -164,7 +164,7 @@ function totals(reports: ItemReport[], freeBefore: number, finished: boolean): R
   }
   r.adminCanFinish = !finished && reports.some((i) => i.left > 0 && i.reasons.some((x) => x.kind === "admin"));
   if (r.adminCanFinish) {
-    r.finishCommand = `& 'C:\\Program Files\\Strata\\strata.exe' --finish 'C:\\Users\\alex\\AppData\\Local\\Temp\\Strata\\finish-${NOW}.json'`;
+    r.finishCommand = `& 'C:\\Program Files\\Spacey\\spacey.exe' --finish 'C:\\Users\\alex\\AppData\\Local\\Temp\\Spacey\\finish-${NOW}.json'`;
   }
   return r;
 }

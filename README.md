@@ -1,8 +1,8 @@
-# Strata
+# Spacey
 
 See your drive in layers, pick what goes, and get the space back.
 
-Strata reads a whole drive and shows it as a core sample. What can go sits in three coloured layers on top of the rock that stays (Windows, your apps, your files), with free space as the clear air above. Pick a layer and the surface line drops to where it will settle; hold the button on that line to free up the space. Afterwards Strata tells you how much it expected to free, how much it freed, and what stayed and why, with the fix beside each leftover.
+Spacey reads a whole drive and shows it as a core sample. What can go sits in three coloured layers on top of the rock that stays (Windows, your apps, your files), with free space as the clear air above. Pick a layer and the surface line drops to where it will settle; hold the button on that line to free up the space. Afterwards Spacey tells you how much it expected to free, how much it freed, and what stayed and why, with the fix beside each leftover.
 
 ## The three tiers
 
@@ -28,7 +28,7 @@ An app counts as uninstalled only when nothing proves it is still here: its inst
 
 ## Finishing as administrator
 
-Strata runs as you. Anything Windows only lets an administrator delete is listed in the report under **Needs admin permission**. **Finish with admin permission** starts a second copy of Strata through PowerShell with *Run as administrator*; Windows asks you first. That copy frees only what is left from your picks, with the same rules, and reports back. You can also paste the command shown into Terminal (Admin) yourself and press **I've done it**.
+Spacey runs as you. Anything Windows only lets an administrator delete is listed in the report under **Needs admin permission**. **Finish with admin permission** starts a second copy of Spacey through PowerShell with *Run as administrator*; Windows asks you first. That copy frees only what is left from your picks, with the same rules, and reports back. You can also paste the command shown into Terminal (Admin) yourself and press **I've done it**.
 
 Docker's disk file only shrinks in that administrator pass, with Docker Desktop closed.
 
@@ -50,7 +50,7 @@ npm run check:picks                 # typed picks are read the way people write 
 cd src-tauri; cargo test --lib      # the engine: deleting, keeping, locked files, copies
 ```
 
-`strata --dump <root> <out.json>` scans without a window and writes what it found, for testing the rules on a real drive. Nothing is deleted.
+`spacey --dump <root> <out.json>` scans without a window and writes what it found, for testing the rules on a real drive. Nothing is deleted.
 
 ## Layout
 

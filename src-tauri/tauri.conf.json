@@ -1,8 +1,8 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Strata",
+  "productName": "Spacey",
   "version": "0.1.0",
-  "identifier": "com.strata.drive",
+  "identifier": "com.spacey.drive",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5187",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Strata",
+        "title": "Spacey",
         "width": 1320,
         "height": 820,
         "minWidth": 760,
