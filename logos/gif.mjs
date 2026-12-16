@@ -12,7 +12,7 @@ import { chromium } from "playwright-core";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const folders = [path.join(here, "animated"), path.join(here, "earlier", "animated")];
 const FPS = 25;
-const SECONDS = 4; // every logo loops in this time, so each GIF is exactly one loop
+const SECONDS = 3.6; // the logo loops in this time, so the GIF is exactly one loop
 
 const browser = await chromium.launch({ channel: "msedge" });
 const page = await browser.newPage({ viewport: { width: 512, height: 512 }, deviceScaleFactor: 1 });
