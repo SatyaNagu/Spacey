@@ -306,7 +306,7 @@ export default function App() {
     <div className="app" style={{ ["--air" as string]: airColour(total ? afterFree / total : 0.3) }}>
       <section className="stage">
         <header className="brand">
-          <Logo size={30} />
+          <Logo size={30} animated />
           <span className="wordmark">spacey</span>
           <DriveSwitch drives={drives} root={root} free={free} scannedAt={scannedAt} busy={phase === "scanning" || phase === "sorting" || phase === "cleaning"} onChoose={chooseDrive} />
         </header>
