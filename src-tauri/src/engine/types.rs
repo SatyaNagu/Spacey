@@ -116,7 +116,7 @@ pub struct Progress {
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct Reason {
-    /// "admin", "inUse", "docker", "cancelled" or "other".
+    /// "admin", "inUse", "docker", "kept" (left on purpose), "cancelled" or "other".
     pub kind: String,
     pub text: String,
     #[serde(default)]

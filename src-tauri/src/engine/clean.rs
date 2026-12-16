@@ -340,7 +340,7 @@ impl Cleaner<'_> {
             if !ok {
                 reasons.push(self.reason("other", format!("diskpart could not shrink the disk: {}", out.lines().last().unwrap_or_default()), after));
             } else if after > 0 {
-                reasons.push(self.reason("other", "What is left is Docker's own system and your volumes.".into(), after));
+                reasons.push(self.reason("kept", "What is left is Docker's own system and your volumes.".into(), after));
             }
             return report(item, after, reasons);
         }
