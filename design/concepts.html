@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spacey · five UI concepts</title>
+<style>
+  @font-face { font-family: "Unbounded"; font-weight: 200 900; font-display: block; src: url("../node_modules/@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Figtree"; font-weight: 300 900; font-display: block; src: url("../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2") format("woff2"); }
+  :root { --t1: #b4a5ff; --t2: #ff4f7b; --t3: #7aa2ff; --tc: #d8d0ea; --amber: #ffa24a; --teal: #5ee0c1; --text: #f4f0fb; --muted: #a39ab8; --faint: #6c6383; --line: #322840; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 30px 0; background: #050408; color: var(--text); font-family: "Figtree", sans-serif; }
+  .concept { position: relative; width: 1440px; height: 900px; margin: 0 auto 40px; overflow: hidden; background: #110e16; }
+  .concept svg.full { position: absolute; inset: 0; width: 1440px; height: 900px; }
+  .ctag { position: absolute; right: 26px; bottom: 18px; z-index: 50; font: 800 11px/1 "Figtree"; letter-spacing: .2em; text-transform: uppercase; color: rgb(244 240 251 / .4); }
+  .head { position: absolute; z-index: 20; left: 34px; top: 26px; display: flex; align-items: center; gap: 12px; }
+  .head img { width: 34px; height: 34px; }
+  .word { font: 600 24px/1 "Unbounded"; letter-spacing: -.03em; margin-right: 12px; }
+  .drv { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 14px; background: rgb(255 255 255 / .04); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .07); font: 500 13px "Figtree"; color: var(--muted); }
+  .drv b { font: 600 17px "Unbounded"; color: var(--text); }
+  .drv.on { box-shadow: inset 0 0 0 1px var(--amber), 0 8px 24px -14px var(--amber); }
+  .drv i { width: 9px; height: 20px; border-radius: 4px; background: linear-gradient(to top, var(--t1) 70%, rgb(255 255 255 / .1) 70%); }
+  .num { font-family: "Unbounded"; font-weight: 600; letter-spacing: -.03em; }
+  .num small { font-size: .42em; margin-left: .12em; color: var(--muted); letter-spacing: 0; }
+  .glass { background: linear-gradient(180deg, rgb(255 255 255 / .06), rgb(255 255 255 / .02)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08), 0 40px 80px -40px rgb(0 0 0 / .9); backdrop-filter: blur(18px); }
+  .tiles { position: absolute; left: 34px; bottom: 22px; z-index: 40; display: flex; align-items: center; gap: 3px; font: 600 13px "Unbounded"; }
+  .tiles span { display: grid; place-items: center; min-width: 22px; height: 24px; border-radius: 6px; position: relative; overflow: hidden; }
+  .tiles span::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: currentColor; }
+  .tiles i { font-style: normal; opacity: .5; }
+  .hold { display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; padding: 0 28px; border-radius: 999px; background: linear-gradient(180deg, #ffc983, #ff8f3a); color: #2a1408; font: 700 16px "Figtree"; box-shadow: 0 16px 40px -14px rgb(255 143 58 / .95), inset 0 1px 0 rgb(255 255 255 / .5); position: relative; overflow: hidden; white-space: nowrap; }
+  .hold::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 34%; background: rgb(255 255 255 / .38); }
+  .hold span { position: relative; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+
+  /* ---------- 1 · Orbit ---------- */
+  #c1 { background: radial-gradient(900px 600px at 28% 18%, #261a40 0%, transparent 60%), radial-gradient(800px 600px at 90% 100%, #3a1530 0%, transparent 60%), #08060e; }
+  #c1 .panel { position: absolute; right: 34px; top: 104px; width: 396px; bottom: 34px; border-radius: 30px; padding: 28px; display: grid; align-content: start; gap: 18px; }
+  #c1 h3 { margin: 0; font: 800 11px "Figtree"; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  #c1 .big { font-size: 50px; line-height: 1; }
+  #c1 .row { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; font: 600 14px "Figtree"; }
+  #c1 .row .num { font-size: 15px; }
+  #c1 .bar { grid-column: 2 / -1; height: 5px; border-radius: 3px; background: rgb(255 255 255 / .07); overflow: hidden; margin-top: -6px; }
+  #c1 .bar b { display: block; height: 100%; border-radius: 3px; }
+  #c1 .picked { display: grid; gap: 8px; }
+  #c1 .pk { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgb(255 162 74 / .08); box-shadow: inset 0 0 0 1px rgb(255 162 74 / .25); font: 600 13.5px "Figtree"; }
+  #c1 .pk .num { margin-left: auto; font-size: 14px; color: var(--amber); }
+  #c1 .sep { height: 1px; background: var(--line); }
+
+  /* ---------- 2 · Flow ---------- */
+  #c2 { background: radial-gradient(700px 600px at 92% 30%, rgb(255 162 74 / .12), transparent 60%), radial-gradient(700px 500px at 0% 100%, rgb(180 165 255 / .08), transparent 60%), #0f0c15; }
+  #c2 .title { position: absolute; left: 34px; top: 96px; font: 600 34px/1.1 "Unbounded"; letter-spacing: -.035em; }
+  #c2 .title span { color: var(--muted); font: 500 15px "Figtree"; letter-spacing: 0; display: block; margin-top: 8px; }
+  #c2 .after { position: absolute; right: 34px; top: 28px; text-align: right; }
+  #c2 .after .num { font-size: 52px; color: var(--amber); text-shadow: 0 0 40px rgb(255 162 74 / .35); }
+  #c2 .after div { font: 500 14px "Figtree"; color: var(--muted); }
+  #c2 .dock { position: absolute; left: 50%; bottom: 26px; translate: -50% 0; display: flex; align-items: center; gap: 18px; padding: 10px 10px 10px 26px; border-radius: 999px; }
+
+  /* ---------- 3 · Mosaic ---------- */
+  #c3 { background: #0d0b12; }
+  #c3 .hud { position: absolute; left: 34px; right: 34px; top: 92px; display: flex; align-items: flex-end; gap: 28px; }
+  #c3 .hud .num { font-size: 46px; }
+  #c3 .hud .lab { font: 500 14px "Figtree"; color: var(--muted); }
+  #c3 .legend { display: flex; gap: 10px; margin-left: auto; }
+  #c3 .lg { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgb(255 255 255 / .04); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .07); font: 600 13px "Figtree"; }
+  #c3 .lg .num { font-size: 13px; }
+  #c3 .tip { position: absolute; width: 300px; padding: 18px; border-radius: 20px; z-index: 30; }
+  #c3 .tip h4 { margin: 0 0 4px; font: 700 16px "Figtree"; }
+  #c3 .tip p { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+  #c3 .tip code { display: block; margin-top: 10px; font: 500 11.5px "Cascadia Code", Consolas, monospace; color: var(--faint); }
+  #c3 .dock { position: absolute; left: 50%; bottom: 30px; translate: -50% 0; z-index: 30; display: flex; align-items: center; gap: 18px; padding: 10px 10px 10px 26px; border-radius: 999px; background: rgb(22 17 30 / .82); }
+
+  /* ---------- 4 · Swipe ---------- */
+  #c4 { background: radial-gradient(700px 520px at 50% 52%, rgb(180 165 255 / .2), transparent 70%), radial-gradient(500px 400px at 85% 60%, rgb(255 162 74 / .12), transparent 70%), #0e0b14; }
+  #c4 .prog { position: absolute; left: 50%; top: 34px; translate: -50% 0; display: grid; justify-items: center; gap: 10px; font: 600 13px "Figtree"; color: var(--muted); }
+  #c4 .prog b { color: var(--text); }
+  #c4 .segs { display: flex; gap: 6px; }
+  #c4 .segs i { width: 34px; height: 5px; border-radius: 3px; background: rgb(255 255 255 / .1); }
+  #c4 .card { position: absolute; left: 470px; top: 132px; width: 500px; height: 600px; border-radius: 36px; padding: 30px; transform-origin: 50% 120%; }
+  #c4 .card.front { background: linear-gradient(180deg, #2a2140, #1b1528); box-shadow: inset 0 0 0 1px rgb(180 165 255 / .35), 0 50px 100px -40px rgb(0 0 0 / .95), 0 0 80px -20px rgb(180 165 255 / .35); }
+  #c4 .card.back { background: linear-gradient(180deg, #231c35, #17121f); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06); }
+  #c4 .stamp { position: absolute; left: 40px; top: 118px; padding: 8px 16px; border-radius: 12px; border: 3px solid var(--amber); color: var(--amber); font: 700 22px "Unbounded"; letter-spacing: .06em; rotate: -12deg; box-shadow: 0 0 30px rgb(255 162 74 / .35); }
+  #c4 .tchip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; background: rgb(180 165 255 / .14); color: var(--t1); font: 800 11px "Figtree"; letter-spacing: .14em; text-transform: uppercase; }
+  #c4 .art { height: 200px; margin: 18px -30px 0; }
+  #c4 .card h2 { margin: 6px 0 0; font: 700 28px/1.15 "Figtree"; }
+  #c4 .card .num { font-size: 64px; color: var(--t1); }
+  #c4 .card p { margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: #cfc7e2; }
+  #c4 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  #c4 .chip { padding: 7px 12px; border-radius: 999px; background: rgb(255 255 255 / .07); font: 600 12.5px "Figtree"; }
+  #c4 .chip b { font-family: "Unbounded"; font-weight: 600; margin-left: 6px; color: var(--t1); }
+  #c4 .btn { position: absolute; top: 770px; display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; font: 700 30px "Figtree"; }
+  #c4 .btn.keep { left: 548px; background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .18); color: var(--muted); }
+  #c4 .btn.free { left: 808px; background: linear-gradient(180deg, #ffc983, #ff8f3a); color: #2a1408; box-shadow: 0 18px 40px -12px rgb(255 143 58 / .9); }
+  #c4 .btn.look { left: 690px; top: 784px; width: 58px; height: 58px; background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .14); font: 800 18px "Unbounded"; color: var(--text); }
+  #c4 .blab { position: absolute; top: 862px; font: 600 12.5px "Figtree"; color: var(--muted); }
+  #c4 .side { position: absolute; top: 132px; width: 300px; display: grid; gap: 12px; }
+  #c4 .side h3 { margin: 0 0 4px; font: 800 11px "Figtree"; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  #c4 .mini { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; background: rgb(255 255 255 / .03); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06); font: 600 14px "Figtree"; color: #cfc7e2; }
+  #c4 .mini .num { margin-left: auto; font-size: 14px; color: var(--muted); }
+  #c4 .jarlab { position: absolute; right: 64px; top: 128px; width: 280px; text-align: center; }
+  #c4 .jarlab h3 { margin: 0; font: 800 11px "Figtree"; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  #c4 .hint { position: absolute; left: 50%; bottom: 0; }
+
+  /* ---------- 5 · Strata ---------- */
+  #c5 { background: radial-gradient(900px 700px at 40% 0%, #2a1f42 0%, transparent 60%), radial-gradient(600px 500px at 100% 100%, rgb(255 162 74 / .08), transparent 60%), #0b0910; }
+  #c5 .panel { position: absolute; right: 34px; top: 104px; width: 380px; border-radius: 30px; padding: 26px; display: grid; gap: 14px; }
+  #c5 .panel h3 { margin: 0; font: 800 11px "Figtree"; letter-spacing: .18em; text-transform: uppercase; color: var(--amber); }
+  #c5 .panel h2 { margin: 0; font: 700 22px/1.2 "Figtree"; }
+  #c5 .panel .num { font-size: 48px; color: var(--amber); }
+  #c5 .panel p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  #c5 .it { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgb(255 255 255 / .04); font: 600 13.5px "Figtree"; }
+  #c5 .it .num { margin-left: auto; font-size: 13.5px; color: var(--text); }
+  #c5 .it i { width: 16px; height: 16px; border-radius: 5px; background: var(--amber); }
+  #c5 .dock { position: absolute; right: 34px; bottom: 34px; width: 380px; display: grid; gap: 12px; padding: 20px; border-radius: 26px; }
+  #c5 .dock .num { font-size: 30px; color: var(--amber); }
+  #c5 .free { position: absolute; left: 34px; top: 100px; }
+  #c5 .free .num { font-size: 56px; }
+  #c5 .free div { font: 500 14px "Figtree"; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- 1 · ORBIT -->
+<section class="concept" id="c1">
+  <svg class="full" id="c1svg"></svg>
+  <div class="head"><img src="../logos/spacey.svg" alt=""><span class="word">spacey</span><span class="drv on"><i></i><b>C:</b>78.2 GB free</span><span class="drv"><i></i><b>P:</b>90.8 GB free</span></div>
+  <aside class="panel glass">
+    <h3>Can be freed on C:</h3>
+    <div class="num big">235<small>GB</small></div>
+    <div class="row"><span class="dot" style="background:var(--t1)"></span>Safe to delete<span class="num">108 GB</span><span class="bar"><b style="width:78%;background:linear-gradient(90deg,var(--amber),#ffc983)"></b></span></div>
+    <div class="row"><span class="dot" style="background:var(--t2)"></span>Small cost<span class="num">63.4 GB</span><span class="bar"><b style="width:0"></b></span></div>
+    <div class="row"><span class="dot" style="background:var(--t3)"></span>You decide<span class="num">63.7 GB</span><span class="bar"><b style="width:0"></b></span></div>
+    <div class="row"><span class="dot" style="background:var(--tc)"></span>Duplicates<span class="num">3.1 GB</span><span class="bar"><b style="width:0"></b></span></div>
+    <div class="sep"></div>
+    <h3>Pulled out of orbit · 4</h3>
+    <div class="picked">
+      <div class="pk"><span class="dot" style="background:var(--amber)"></span>Graphics card caches<span class="num">46.1 GB</span></div>
+      <div class="pk"><span class="dot" style="background:var(--amber)"></span>Leftovers from removed apps<span class="num">21.2 GB</span></div>
+      <div class="pk"><span class="dot" style="background:var(--amber)"></span>Coding tool downloads<span class="num">11.8 GB</span></div>
+      <div class="pk"><span class="dot" style="background:var(--amber)"></span>Apps' temporary files<span class="num">5.3 GB</span></div>
+    </div>
+    <div class="hold"><span>Hold to free 84.4 GB</span></div>
+  </aside>
+  <div class="tiles"><span style="color:var(--t1);background:rgb(180 165 255/.14)">0</span><i>.</i><span style="color:var(--t2);background:rgb(255 79 123/.14)">1</span><i>.</i><span style="color:var(--t3);background:rgb(122 162 255/.14)">0</span></div>
+  <div class="ctag">Concept 1 · Orbit</div>
+</section>
+
+<!-- 2 · FLOW -->
+<section class="concept" id="c2">
+  <svg class="full" id="c2svg"></svg>
+  <div class="head"><img src="../logos/spacey.svg" alt=""><span class="word">spacey</span><span class="drv on"><i></i><b>C:</b>78.2 GB free</span><span class="drv"><i></i><b>P:</b>90.8 GB free</span></div>
+  <div class="title">Where your 653 GB goes<span>Tap any stream to send it to free space. The amber ones are going.</span></div>
+  <div class="after"><div class="num">162.6<small>GB</small></div><div>free after, up from 78.2 GB</div></div>
+  <div class="dock glass"><span style="display:grid;gap:3px"><b class="num" style="font-size:24px;color:var(--amber)">84.4 GB</b><span style="font-size:12.5px;color:var(--muted)">4 streams going to free space</span></span><div class="hold"><span>Hold to free 84.4 GB</span></div></div>
+  <div class="tiles"><span style="color:var(--t1);background:rgb(180 165 255/.14)">0</span><i>.</i><span style="color:var(--t2);background:rgb(255 79 123/.14)">1</span><i>.</i><span style="color:var(--t3);background:rgb(122 162 255/.14)">0</span></div>
+  <div class="ctag">Concept 2 · Flow</div>
+</section>
+
+<!-- 3 · MOSAIC -->
+<section class="concept" id="c3">
+  <svg class="full" id="c3svg"></svg>
+  <div class="head"><img src="../logos/spacey.svg" alt=""><span class="word">spacey</span><span class="drv on"><i></i><b>C:</b>78.2 GB free</span><span class="drv"><i></i><b>P:</b>90.8 GB free</span></div>
+  <div class="hud">
+    <div><div class="num">235<small>GB</small></div><div class="lab">you can free on C:, every tile sized by what it frees</div></div>
+    <div class="legend">
+      <span class="lg"><span class="dot" style="background:var(--t1)"></span>Safe<span class="num">108 GB</span></span>
+      <span class="lg"><span class="dot" style="background:var(--t2)"></span>Small cost<span class="num">63.4 GB</span></span>
+      <span class="lg"><span class="dot" style="background:var(--t3)"></span>You decide<span class="num">63.7 GB</span></span>
+      <span class="lg"><span class="dot" style="background:var(--tc)"></span>Copies<span class="num">3.1 GB</span></span>
+    </div>
+  </div>
+  <div class="tip glass" id="c3tip" style="left:880px;top:330px;background:rgb(24 19 32 / .9)">
+    <h4>Gradle libraries</h4>
+    <div class="num" style="font-size:30px;color:var(--t2)">9.2<small>GB</small></div>
+    <p>Used to build Android and Java apps. They download again on the next build.</p>
+    <code>C:\Users\alex\.gradle\caches</code>
+  </div>
+  <div class="dock glass"><span style="display:grid;gap:3px"><b class="num" style="font-size:24px;color:var(--amber)">84.4 GB</b><span style="font-size:12.5px;color:var(--muted)">16 tiles picked · 162.6 GB free after</span></span><div class="hold"><span>Hold to free 84.4 GB</span></div></div>
+  <div class="tiles"><span style="color:var(--t1);background:rgb(180 165 255/.14)">0</span><i>.</i><span style="color:var(--t2);background:rgb(255 79 123/.14)">1</span><i>.</i><span style="color:var(--t3);background:rgb(122 162 255/.14)">0</span></div>
+  <div class="ctag">Concept 3 · Mosaic</div>
+</section>
+
+<!-- 4 · SWIPE -->
+<section class="concept" id="c4">
+  <svg class="full" id="c4svg"></svg>
+  <div class="head"><img src="../logos/spacey.svg" alt=""><span class="word">spacey</span></div>
+  <div class="prog"><span><b>Safe to delete</b> · 5 of 9</span><div class="segs"><i style="background:var(--amber)"></i><i style="background:var(--amber)"></i><i style="background:rgb(255 255 255/.3)"></i><i style="background:var(--amber)"></i><i style="background:var(--t1);box-shadow:0 0 10px var(--t1)"></i><i></i><i></i><i></i><i></i></div></div>
+  <aside class="side" style="left:64px">
+    <h3>Keeping</h3>
+    <div class="mini">Game store downloads<span class="num">8.3 GB</span></div>
+    <h3 style="margin-top:14px">Up next</h3>
+    <div class="mini">Old driver installers<span class="num">6.8 GB</span></div>
+    <div class="mini">Apps' temporary files<span class="num">5.3 GB</span></div>
+    <div class="mini">Old update downloads<span class="num">1.1 GB</span></div>
+  </aside>
+  <div class="card back" style="rotate:-6deg;translate:-26px 18px;opacity:.55"></div>
+  <div class="card back" style="rotate:4deg;translate:20px 10px;opacity:.75"></div>
+  <div class="card front" style="rotate:5deg;translate:40px -6px">
+    <span class="tchip">1 · Safe to delete</span>
+    <svg class="art" viewBox="0 0 500 200" id="c4art"></svg>
+    <div class="num">7.0<small>GB</small></div>
+    <h2>Old versions of apps</h2>
+    <p>You keep the newest version. These are older ones it replaced, after updates.</p>
+    <div class="chips"><span class="chip">CapCut 3.9, 6.6, 7.5<b>4.3 GB</b></span><span class="chip">Docker backup<b>2.2 GB</b></span><span class="chip">Discord<b>0.5 GB</b></span></div>
+    <div class="stamp">FREE</div>
+  </div>
+  <div class="btn keep">✕</div><div class="btn look">i</div><div class="btn free">✓</div>
+  <span class="blab" style="left:562px">Keep · ←</span><span class="blab" style="left:820px">Free · →</span>
+  <div class="jarlab"><h3>Going to free</h3></div>
+  <div class="tiles"><span style="color:var(--t1);background:rgb(180 165 255/.14)">0</span><i>.</i><span style="color:var(--t2);background:rgb(255 79 123/.14)">1</span><i>.</i><span style="color:var(--t3);background:rgb(122 162 255/.14)">0</span></div>
+  <div class="ctag">Concept 4 · Swipe</div>
+</section>
+
+<!-- 5 · STRATA -->
+<section class="concept" id="c5">
+  <svg class="full" id="c5svg"></svg>
+  <div class="head"><img src="../logos/spacey.svg" alt=""><span class="word">spacey</span><span class="drv on"><i></i><b>C:</b>78.2 GB free</span><span class="drv"><i></i><b>P:</b>90.8 GB free</span></div>
+  <aside class="panel glass">
+    <h3>Lifted out</h3>
+    <h2>Graphics card caches</h2>
+    <div class="num">46.1<small>GB</small></div>
+    <p>Saved by your graphics card to load games faster. They rebuild on their own; a game may stutter once.</p>
+    <div class="it"><i></i>NVIDIA graphics cache<span class="num">26.6 GB</span></div>
+    <div class="it"><i></i>Windows graphics cache<span class="num">19.5 GB</span></div>
+  </aside>
+  <div class="dock glass">
+    <span style="font-size:13px;color:var(--muted)">4 blocks lifted out of the drive</span>
+    <span class="num">84.4<small>GB</small></span>
+    <div class="hold"><span>Hold to free 84.4 GB</span></div>
+  </div>
+  <div class="tiles"><span style="color:var(--t1);background:rgb(180 165 255/.14)">0</span><i>.</i><span style="color:var(--t2);background:rgb(255 79 123/.14)">1</span><i>.</i><span style="color:var(--t3);background:rgb(122 162 255/.14)">0</span></div>
+  <div class="ctag">Concept 5 · Strata</div>
+</section>
+
+<script>
+// ---------------- data: the demo drive ----------------
+const T = {
+  1: [["Graphics card caches",46.1,[["NVIDIA graphics cache",26.6],["Windows graphics cache",19.5]]],["Leftovers from removed apps",21.2,[["Reallusion iClone",7.5],["Android Studio",4.6],["Antigravity",3.7],["Cursor",1.3],["Unreal Engine",1.1],["KitBash3D Cargo",1.0],["Unity Hub",0.8],["Notion",0.7],["Overwolf",0.3],["LDPlayer",0.2]]],["Coding tool downloads",11.8,[["npm downloads",6.0],["pip downloads",5.0],["Electron",0.4],["NuGet",0.4]]],["Game store downloads",8.3,[["Epic and Fab downloads",7.9],["Epic web files",0.45]]],["Old versions of apps",7.0,[["Old CapCut versions",4.3],["Docker backup",2.2],["Old Discord",0.5]]],["Old driver installers",6.8,[["NVIDIA driver downloads",6.1],["GeForce NOW installer",0.7]]],["Apps' temporary files",5.3,[["CapCut temp",3.3],["VS Code temp",1.1],["Steam web files",0.7],["Discord temp",0.3]]],["Old update downloads",1.1,[["neo4j update",0.8],["antigravity update",0.3]]],["Temp files and crash reports",0.58,[["Crash reports",0.31],["Temp folder",0.27]]]],
+  2: [["Graphics caches of games",22.5,[["Vodka pipelines",21.0],["darner cache",1.5]]],["Coding libraries",12.8,[["Gradle libraries",9.2],["NuGet libraries",1.8],["Flutter",0.9],["Playwright browsers",0.9]]],["Coding build files",8.4,[["vertex-build",5.0],["downbeat-build",3.5]]],["Browser caches",7.6,[["Chrome",4.1],["Edge",2.3],["Firefox",1.2]]],["Windows update cleanup",6.1,[["Old updates",6.1]]],["Delivery Optimization",4.0,[["Update sharing cache",4.0]]],["Thumbnails and icons",2.0,[["Thumbnails",1.4],["Icons",0.6]]]],
+  3: [["Docker data",22.1,[["Images and build cache",17.3],["Docker disk",4.8]]],["WSL Linux disk",14.8,[["Ubuntu",14.8]]],["Hibernation file",12.8,[["hiberfil.sys",12.8]]],["Old downloads",8.6,[["Installers from 2024",5.1],["Zip archives",3.5]]],["Steam game backups",5.4,[["Backups",5.4]]]],
+  c: [["Render_final.mp4 ×3",1.4,[["Render_final.mp4",1.4]]],["Assets.zip ×2",0.9,[["Assets.zip",0.9]]],["Photos 2024 ×2",0.8,[["Photos 2024",0.8]]]],
+};
+const COL = { 1: "#b4a5ff", 2: "#ff4f7b", 3: "#7aa2ff", c: "#d8d0ea", free: "#5ee0c1", kept: "#2c2342", amber: "#ffa24a" };
+const NAME = { 1: "Safe to delete", 2: "Small cost", 3: "You decide", c: "Duplicates" };
+const TOT = { 1: 108, 2: 63.4, 3: 63.7, c: 3.1 };
+const FREE = 78.2, TOTAL = 653, KEPT = TOTAL - FREE - 108 - 63.4 - 63.7 - 3.1;
+const PICKED = new Set(["Graphics card caches", "Leftovers from removed apps", "Coding tool downloads", "Apps' temporary files"]);
+const PICKED_GB = 84.4;
+const gb = (v) => (v >= 99.95 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : `${Math.round(v * 1024)}`) + (v >= 1 ? " GB" : " MB");
+
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const mix = (hex, w, t = "#ffffff") => {
+  const a = parseInt(hex.slice(1), 16), b = parseInt(t.slice(1), 16);
+  const ch = (s) => Math.round(((a >> s) & 255) * (1 - w) + ((b >> s) & 255) * w);
+  return `rgb(${ch(16)} ${ch(8)} ${ch(0)})`;
+};
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const stars = (n, w, h, max = 1.5) => Array.from({ length: n }, () => `<circle cx="${(rnd() * w).toFixed(1)}" cy="${(rnd() * h).toFixed(1)}" r="${(0.3 + rnd() * max).toFixed(2)}" fill="#fff" opacity="${(0.15 + rnd() * 0.7).toFixed(2)}"/>`).join("");
+
+function squarify(list, x, y, w, h) {
+  const total = list.reduce((s, d) => s + d.v, 0);
+  let items = list.map((d) => ({ ...d, a: (d.v / total) * w * h }));
+  const out = [];
+  let r = { x, y, w, h };
+  while (items.length) {
+    const short = Math.min(r.w, r.h);
+    const worst = (row) => {
+      const s = row.reduce((a, d) => a + d.a, 0);
+      const mx = Math.max(...row.map((d) => d.a)), mn = Math.min(...row.map((d) => d.a));
+      return Math.max((short * short * mx) / (s * s), (s * s) / (short * short * mn));
+    };
+    const row = [items[0]];
+    let i = 1;
+    while (i < items.length && worst([...row, items[i]]) <= worst(row)) row.push(items[i++]);
+    const s = row.reduce((a, d) => a + d.a, 0);
+    if (r.w >= r.h) {
+      const rw = s / r.h;
+      let yy = r.y;
+      for (const d of row) { const hh = d.a / rw; out.push({ ...d, x: r.x, y: yy, w: rw, h: hh }); yy += hh; }
+      r = { x: r.x + rw, y: r.y, w: r.w - rw, h: r.h };
+    } else {
+      const rh = s / r.w;
+      let xx = r.x;
+      for (const d of row) { const ww = d.a / rh; out.push({ ...d, x: xx, y: r.y, w: ww, h: rh }); xx += ww; }
+      r = { x: r.x, y: r.y + rh, w: r.w, h: r.h - rh };
+    }
+    items = items.slice(row.length);
+  }
+  return out;
+}
+
+// ---------------- 1 · Orbit ----------------
+(function orbit() {
+  const cx = 436, cy = 492;
+  const P = (r, a) => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
+  const arc = (r0, r1, a0, a1, dr = 0, am = (a0 + a1) / 2) => {
+    const ox = dr * Math.sin(am), oy = -dr * Math.cos(am);
+    const [x0, y0] = P(r1, a0), [x1, y1] = P(r1, a1), [x2, y2] = P(r0, a1), [x3, y3] = P(r0, a0);
+    const L = a1 - a0 > Math.PI ? 1 : 0;
+    return `M${x0 + ox} ${y0 + oy}A${r1} ${r1} 0 ${L} 1 ${x1 + ox} ${y1 + oy}L${x2 + ox} ${y2 + oy}A${r0} ${r0} 0 ${L} 0 ${x3 + ox} ${y3 + oy}Z`;
+  };
+  let s = `<defs>
+    <radialGradient id="o-hub" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#2b2142"/><stop offset="1" stop-color="#120e1b"/></radialGradient>
+    <filter id="o-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="o-soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <pattern id="o-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#241c36"/><rect width="3" height="8" fill="#2f2546"/></pattern>
+    <pattern id="o-amb" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#ffad5c"/><rect width="4" height="9" fill="#e07a2c"/></pattern>
+  </defs>`;
+  s += stars(260, 1440, 900);
+  // faint orbits
+  for (const r of [340, 392, 452]) s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#fff" stroke-opacity=".05" stroke-dasharray="2 7"/>`;
+  // a picked thing drifting away, out on the far orbit
+  const cats = [["free", FREE], [1, TOT[1]], [2, TOT[2]], [3, TOT[3]], ["c", TOT.c], ["kept", KEPT]];
+  const gap = 0.014;
+  const full = Math.PI * 2 - gap * cats.length;
+  let a = -0.35;
+  const labels = [];
+  for (const [k, v] of cats) {
+    const span = (v / TOTAL) * full;
+    const a0 = a, a1 = a + span;
+    const fill = k === "kept" ? "url(#o-hatch)" : k === "free" ? COL.free : COL[k];
+    s += `<path d="${arc(170, 214, a0, a1)}" fill="${fill}" opacity="${k === "free" ? 0.85 : 1}"/>`;
+    if (k === "free") s += `<path d="${arc(170, 214, a0, a1)}" fill="${COL.free}" filter="url(#o-glow)" opacity=".6"/>`;
+    if (T[k]) {
+      let b = a0;
+      T[k].forEach(([name, size, items], gi) => {
+        const sp = (size / v) * span;
+        const picked = PICKED.has(name);
+        const dr = picked ? 22 : 0;
+        const shade = mix(COL[k], 0.08 + (gi % 3) * 0.1, gi % 2 ? "#ffffff" : "#120c1a");
+        if (picked) s += `<path d="${arc(222, 296, b + 0.004, b + sp - 0.004, dr)}" fill="${COL.amber}" filter="url(#o-glow)" opacity=".55"/>`;
+        s += `<path d="${arc(222, 296, b + 0.004, b + sp - 0.004, dr)}" fill="${picked ? "url(#o-amb)" : shade}" ${picked ? 'stroke="#ffd7a6" stroke-width="1"' : ""}/>`;
+        // items ring
+        let c = b;
+        for (const [, isz] of items) {
+          const isp = (isz / size) * sp;
+          if (isp > 0.006) s += `<path d="${arc(302, 318, c + 0.003, c + isp - 0.003, dr)}" fill="${picked ? "#ffc27d" : mix(COL[k], 0.25)}" opacity="${picked ? 0.95 : 0.55}"/>`;
+          c += isp;
+        }
+        if (size >= 8 || picked) labels.push({ name, size, am: b + sp / 2, picked, k });
+        b += sp;
+      });
+    }
+    a = a1 + gap;
+  }
+  // labels with leader lines
+  // Place each label on its side, then push them apart so none overlap.
+  for (const l of labels) {
+    const out = l.picked ? 22 : 0;
+    [l.x0, l.y0] = P(322 + out, l.am);
+    [l.x1, l.y1] = P(372 + out, l.am);
+    l.right = Math.sin(l.am) >= 0;
+  }
+  for (const side of [true, false]) {
+    const list = labels.filter((l) => l.right === side).sort((a, b) => a.y1 - b.y1);
+    for (let i = 1; i < list.length; i++) if (list[i].y1 < list[i - 1].y1 + 40) list[i].y1 = list[i - 1].y1 + 40;
+  }
+  for (const l of labels) {
+    const { x0, y0, x1, y1 } = l;
+    const right = l.right;
+    const x2 = x1 + (right ? 26 : -26);
+    const col = l.picked ? COL.amber : mix(COL[l.k], 0.35);
+    s += `<path d="M${x0} ${y0}L${x1} ${y1}L${x2} ${y1}" fill="none" stroke="${col}" stroke-opacity=".7" stroke-width="1.3"/><circle cx="${x0}" cy="${y0}" r="2.6" fill="${col}"/>`;
+    const anchor = right ? "start" : "end";
+    const tx = x2 + (right ? 8 : -8);
+    s += `<text x="${tx}" y="${y1 - 3}" text-anchor="${anchor}" font-family="Figtree" font-weight="600" font-size="13.5" fill="${l.picked ? "#ffd6a8" : "#e9e3f6"}">${esc(l.name)}</text>`;
+    s += `<text x="${tx}" y="${y1 + 15}" text-anchor="${anchor}" font-family="Unbounded" font-weight="600" font-size="13" fill="${col}">${gb(l.size)}</text>`;
+  }
+  // hub
+  s += `<circle cx="${cx}" cy="${cy}" r="158" fill="url(#o-hub)" stroke="#fff" stroke-opacity=".09"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="150" fill="none" stroke="${COL.free}" stroke-opacity=".18" stroke-width="2" stroke-dasharray="3 6"/>`;
+  s += `<text x="${cx}" y="${cy - 52}" text-anchor="middle" font-family="Figtree" font-weight="800" font-size="11" letter-spacing="2.4" fill="#a39ab8">FREE ON C:</text>`;
+  s += `<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-family="Unbounded" font-weight="600" font-size="62" letter-spacing="-2" fill="#f4f0fb">78.2<tspan font-size="24" fill="#a39ab8"> GB</tspan></text>`;
+  s += `<text x="${cx}" y="${cy + 52}" text-anchor="middle" font-family="Figtree" font-weight="700" font-size="16" fill="${COL.amber}">→ 162.6 GB after freeing</text>`;
+  s += `<text x="${cx}" y="${cy + 78}" text-anchor="middle" font-family="Figtree" font-weight="500" font-size="12.5" fill="#6c6383">kept 337 GB · 653 GB drive</text>`;
+  document.getElementById("c1svg").innerHTML = s;
+})();
+
+// ---------------- 2 · Flow ----------------
+(function flow() {
+  const S = 1.5, FOLD = 86;
+  const y0 = 196;
+  const X = [70, 360, 720, 1150], NW = [18, 16, 14, 20];
+  const cats = [["free", FREE], [1, TOT[1]], [2, TOT[2]], [3, TOT[3]], ["c", TOT.c], ["kept", KEPT]];
+  const h = (k, v) => (k === "kept" ? FOLD : Math.max(4, v * S));
+  let s = `<defs><filter id="f-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8"/></filter>
+    <pattern id="f-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#2a2140"/><rect width="3" height="8" fill="#372b52"/></pattern></defs>`;
+  for (let gx = 0; gx < 1440; gx += 80) s += `<line x1="${gx}" y1="170" x2="${gx}" y2="830" stroke="#fff" stroke-opacity=".025"/>`;
+  let gid = 0;
+  const band = (xa, ya, ha, xb, yb, hb, ca, cb, op = 0.42, glow = false) => {
+    const id = `fg${gid++}`;
+    const xm = (xa + xb) / 2;
+    const d = `M${xa} ${ya}C${xm} ${ya},${xm} ${yb},${xb} ${yb}L${xb} ${yb + hb}C${xm} ${yb + hb},${xm} ${ya + ha},${xa} ${ya + ha}Z`;
+    let out = `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${xa}" y1="0" x2="${xb}" y2="0"><stop offset="0" stop-color="${ca}"/><stop offset="1" stop-color="${cb}"/></linearGradient>`;
+    if (glow) out += `<path d="${d}" fill="${cb}" opacity=".35" filter="url(#f-glow)"/>`;
+    return out + `<path d="${d}" fill="url(#${id})" opacity="${op}"/>`;
+  };
+  const colOf = (k) => (k === "kept" ? "#4a3d66" : k === "free" ? COL.free : COL[k]);
+  // column 1: the drive, column 2: what it holds
+  let y1 = y0, y2 = y0 - 8;
+  const c2 = {};
+  for (const [k, v] of cats) {
+    const hh = h(k, v);
+    c2[k] = { y: y2, h: hh, out: y2 };
+    s += band(X[0] + NW[0], y1, hh, X[1], y2, hh, "#8c7fd0", colOf(k), k === "kept" ? 0.28 : 0.45);
+    s += `<rect x="${X[0]}" y="${y1}" width="${NW[0]}" height="${hh}" fill="${k === "kept" ? "url(#f-hatch)" : colOf(k)}"/>`;
+    y1 += hh;
+    y2 += hh + 18;
+  }
+  s += `<text x="${X[0]}" y="${y0 - 16}" font-family="Unbounded" font-weight="600" font-size="15" fill="#f4f0fb">C:  653 GB</text>`;
+  // column 3: the rows inside each tier
+  const groups = [];
+  for (const k of [1, 2, 3, "c"]) {
+    let list = T[k].map(([n, v]) => ({ n, v, k }));
+    if (k === 2) { const rest = list.slice(5); list = list.slice(0, 5); list.push({ n: `${rest.length} more`, v: rest.reduce((a, d) => a + d.v, 0), k }); }
+    if (k === "c") list = [{ n: "3 sets of copies", v: TOT.c, k }];
+    if (k === 1) { const rest = list.slice(7); list = list.slice(0, 7); list.push({ n: `${rest.length} more`, v: rest.reduce((a, d) => a + d.v, 0), k }); }
+    groups.push(...list);
+  }
+  const totalG = groups.reduce((a, g) => a + Math.max(3, g.v * S), 0) + groups.length * 5 + 3 * 16;
+  let y3 = c2[1].y + (c2.c.y + c2.c.h - c2[1].y) / 2 - totalG / 2;
+  let prevK = 1;
+  for (const g of groups) {
+    if (g.k !== prevK) { y3 += 16; prevK = g.k; }
+    g.y = y3; g.h = Math.max(3, g.v * S); g.picked = PICKED.has(g.n);
+    s += band(X[1] + NW[1], c2[g.k].out, g.h, X[2], g.y, g.h, colOf(g.k), g.picked ? COL.amber : colOf(g.k), g.picked ? 0.55 : 0.38);
+    c2[g.k].out += g.h;
+    y3 += g.h + 5;
+  }
+  // column 4: free after, and what stays
+  const fa = { y: 232, h: (FREE + PICKED_GB) * S };
+  const st = { y: fa.y + fa.h + 46, h: FOLD + (238.2 - PICKED_GB) * S };
+  let inFree = fa.y, inStay = st.y;
+  s += band(X[1] + NW[1], c2.free.y, c2.free.h, X[3], inFree, c2.free.h, COL.free, COL.amber, 0.5);
+  inFree += c2.free.h;
+  for (const g of groups) {
+    if (g.picked) { s += band(X[2] + NW[2], g.y, g.h, X[3], inFree, g.h, COL.amber, COL.amber, 0.7, true); inFree += g.h; }
+    else { s += band(X[2] + NW[2], g.y, g.h, X[3], inStay, g.h, colOf(g.k), "#4a3d66", 0.16); inStay += g.h; }
+  }
+  s += band(X[1] + NW[1], c2.kept.y, FOLD, X[3], inStay, FOLD, "#4a3d66", "#4a3d66", 0.22);
+  // nodes and labels on top
+  for (const [k, v] of cats) {
+    const n = c2[k];
+    s += `<rect x="${X[1]}" y="${n.y}" width="${NW[1]}" height="${n.h}" rx="3" fill="${k === "kept" ? "url(#f-hatch)" : colOf(k)}"/>`;
+    const label = k === "free" ? "Free now" : k === "kept" ? "Kept: apps and your files" : NAME[k];
+    const val = k === "kept" ? "337 GB" : gb(v);
+    s += `<text x="${X[1] + 26}" y="${n.y + Math.min(n.h / 2, 30) + 1}" font-family="Figtree" font-weight="700" font-size="14" fill="#f4f0fb">${label}<tspan dx="8" font-family="Unbounded" font-weight="600" font-size="13" fill="${colOf(k) === "#4a3d66" ? "#a39ab8" : colOf(k)}">${val}</tspan></text>`;
+  }
+  for (const g of groups) {
+    s += `<rect x="${X[2]}" y="${g.y}" width="${NW[2]}" height="${g.h}" rx="2" fill="${g.picked ? COL.amber : colOf(g.k)}"/>`;
+    if (g.h >= 7) s += `<text x="${X[2] + 24}" y="${g.y + g.h / 2 + 4.5}" font-family="Figtree" font-weight="${g.picked ? 700 : 600}" font-size="12.5" fill="${g.picked ? "#ffd6a8" : "#d9d1ec"}">${g.picked ? "✓ " : ""}${esc(g.n)}<tspan dx="7" font-family="Unbounded" font-size="11.5" fill="${g.picked ? COL.amber : "#a39ab8"}">${gb(g.v)}</tspan></text>`;
+  }
+  s += `<rect x="${X[3]}" y="${fa.y}" width="${NW[3]}" height="${fa.h}" rx="4" fill="${COL.amber}"/><rect x="${X[3]}" y="${fa.y}" width="${NW[3]}" height="${fa.h}" rx="4" fill="${COL.amber}" filter="url(#f-glow)" opacity=".7"/>`;
+  s += `<rect x="${X[3]}" y="${st.y}" width="${NW[3]}" height="${st.h}" rx="4" fill="url(#f-hatch)"/>`;
+  s += `<text x="${X[3] + 32}" y="${fa.y + fa.h / 2 - 6}" font-family="Figtree" font-weight="700" font-size="15" fill="#ffd6a8">Free after</text><text x="${X[3] + 32}" y="${fa.y + fa.h / 2 + 22}" font-family="Unbounded" font-weight="600" font-size="24" fill="${COL.amber}">162.6 GB</text>`;
+  s += `<text x="${X[3] + 32}" y="${st.y + st.h / 2 - 6}" font-family="Figtree" font-weight="700" font-size="15" fill="#d9d1ec">Stays on C:</text><text x="${X[3] + 32}" y="${st.y + st.h / 2 + 20}" font-family="Unbounded" font-weight="600" font-size="20" fill="#a39ab8">490 GB</text>`;
+  document.getElementById("c2svg").innerHTML = s;
+})();
+
+// ---------------- 3 · Mosaic ----------------
+(function mosaic() {
+  const X0 = 34, Y0 = 178, W = 1372, H = 662;
+  const cats = [1, 2, 3, "c"].map((k) => ({ k, v: TOT[k] }));
+  const regions = squarify(cats, X0, Y0, W, H);
+  let s = `<defs><pattern id="m-amb" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#ffad5c"/><rect width="4.5" height="10" fill="#e3802f"/></pattern>
+    <linearGradient id="m-sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+    <filter id="m-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter></defs>`;
+  for (const r of regions) {
+    const items = [];
+    for (const [name, , list] of T[r.k]) for (const [iname, iv] of list) items.push({ v: iv, name: iname, group: name, picked: PICKED.has(name) });
+    items.sort((a, b) => b.v - a.v);
+    const tiles = squarify(items, r.x + 3, r.y + 3, r.w - 6, r.h - 6);
+    tiles.forEach((t, i) => {
+      const g = 3;
+      const x = t.x + g / 2, y = t.y + g / 2, w = Math.max(0, t.w - g), h = Math.max(0, t.h - g);
+      const base = mix(COL[r.k], (i % 5) * 0.06, i % 2 ? "#ffffff" : "#1a1224");
+      const hover = t.name === "Gradle libraries";
+      if (t.picked && w > 30) s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${COL.amber}" filter="url(#m-glow)" opacity=".35"/>`;
+      s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(12, w / 4, h / 4)}" fill="${t.picked ? "url(#m-amb)" : base}" ${hover ? 'stroke="#fff" stroke-width="2.5"' : ""}/>`;
+      s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(12, w / 4, h / 4)}" fill="url(#m-sheen)"/>`;
+      if (w > 96 && h > 56) {
+        const fs = Math.max(12, Math.min(26, Math.sqrt(w * h) / 9));
+        const ink = t.picked ? "#2a1408" : r.k === 1 || r.k === "c" ? "#1b1230" : "#fff";
+        s += `<text x="${x + 14}" y="${y + 24}" font-family="Figtree" font-weight="700" font-size="${Math.min(15, fs * 0.6)}" fill="${ink}" opacity=".9">${esc(t.name)}</text>`;
+        s += `<text x="${x + 14}" y="${y + h - 16}" font-family="Unbounded" font-weight="600" font-size="${fs}" fill="${ink}">${gb(t.v)}</text>`;
+        if (t.picked) s += `<circle cx="${x + w - 20}" cy="${y + 20}" r="11" fill="#2a1408"/><path d="M${x + w - 25} ${y + 20}l4 4 7-8" fill="none" stroke="#ffb05a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+      } else if (w > 46 && h > 30) {
+        s += `<text x="${x + 8}" y="${y + h - 9}" font-family="Unbounded" font-weight="600" font-size="11" fill="${t.picked ? "#2a1408" : r.k === 1 || r.k === "c" ? "#1b1230" : "#fff"}">${gb(t.v)}</text>`;
+      }
+    });
+  }
+  document.getElementById("c3svg").innerHTML = s;
+})();
+
+// ---------------- 4 · Swipe ----------------
+(function swipe() {
+  let s = `<defs>
+    <linearGradient id="j-liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc983"/><stop offset="1" stop-color="#ff7a2a"/></linearGradient>
+    <linearGradient id="j-glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".14"/><stop offset=".25" stop-color="#fff" stop-opacity=".03"/><stop offset=".8" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
+    <filter id="j-glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+    <clipPath id="j-clip"><path d="M1110 250 h220 a28 28 0 0 1 28 28 v380 a52 52 0 0 1 -52 52 h-172 a52 52 0 0 1 -52 -52 v-380 a28 28 0 0 1 28 -28z"/></clipPath>
+  </defs>`;
+  s += stars(80, 1440, 900, 1);
+  // the jar of space going to be freed
+  const top = 250, bottom = 710, level = bottom - (bottom - top) * 0.52;
+  s += `<rect x="1090" y="${level - 10}" width="260" height="${bottom - level + 10}" fill="#ff8f3a" filter="url(#j-glow)" opacity=".4"/>`;
+  s += `<g clip-path="url(#j-clip)"><path d="M1060 ${level} q40 -14 80 0 t80 0 t80 0 t80 0 t80 0 V760 H1060Z" fill="url(#j-liq)"/>`;
+  for (let i = 0; i < 18; i++) s += `<circle cx="${1110 + rnd() * 230}" cy="${level + 20 + rnd() * (bottom - level - 30)}" r="${1.5 + rnd() * 4}" fill="#fff" opacity="${0.15 + rnd() * 0.35}"/>`;
+  // little cards that already went in, stacked in the liquid
+  ["Graphics card caches 46.1 GB", "Leftovers from removed apps 21.2 GB", "Coding tool downloads 11.8 GB", "Apps' temporary files 5.3 GB"].forEach((t, i) => {
+    const y = bottom - 44 - i * 40;
+    s += `<rect x="${1124 + (i % 2) * 8}" y="${y}" width="196" height="32" rx="10" fill="#2a1408" opacity=".18" transform="rotate(${i % 2 ? 2 : -2} 1220 ${y + 16})"/><text x="${1138 + (i % 2) * 8}" y="${y + 21}" font-family="Figtree" font-weight="700" font-size="12" fill="#3a1d08" transform="rotate(${i % 2 ? 2 : -2} 1220 ${y + 16})">${t}</text>`;
+  });
+  s += `</g>`;
+  s += `<path d="M1110 250 h220 a28 28 0 0 1 28 28 v380 a52 52 0 0 1 -52 52 h-172 a52 52 0 0 1 -52 -52 v-380 a28 28 0 0 1 28 -28z" fill="url(#j-glass)" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>`;
+  s += `<rect x="1100" y="232" width="240" height="24" rx="10" fill="#2c2340" stroke="#fff" stroke-opacity=".15"/>`;
+  s += `<text x="1220" y="${level - 56}" text-anchor="middle" font-family="Unbounded" font-weight="600" font-size="48" letter-spacing="-1.5" fill="#f4f0fb">84.4<tspan font-size="20" fill="#a39ab8"> GB</tspan></text>`;
+  s += `<text x="1220" y="${level - 28}" text-anchor="middle" font-family="Figtree" font-weight="600" font-size="14" fill="#a39ab8">4 things · 162.6 GB free after</text>`;
+  // hold button under the jar
+  s += `<rect x="1100" y="744" width="240" height="56" rx="28" fill="#ff9a45"/><rect x="1100" y="744" width="90" height="56" rx="28" fill="#fff" opacity=".3"/><text x="1220" y="778" text-anchor="middle" font-family="Figtree" font-weight="700" font-size="16" fill="#2a1408">Hold to free all</text>`;
+  document.getElementById("c4svg").innerHTML = s;
+  // card art: old versions as fading stacked app windows
+  let art = `<defs><linearGradient id="a-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2f58"/><stop offset="1" stop-color="#231b36"/></linearGradient></defs>`;
+  [[150, 60, 0.35, "3.9"], [190, 40, 0.6, "6.6"], [230, 20, 0.85, "7.5"], [270, 0, 1, "NEW"]].forEach(([x, y, o, v], i) => {
+    art += `<g opacity="${o}"><rect x="${x}" y="${y + 30}" width="150" height="110" rx="14" fill="url(#a-w)" stroke="${i === 3 ? "#5ee0c1" : "#b4a5ff"}" stroke-opacity="${i === 3 ? 0.9 : 0.5}" stroke-width="1.5"/><rect x="${x}" y="${y + 30}" width="150" height="22" rx="14" fill="#fff" opacity=".06"/><circle cx="${x + 14}" cy="${y + 41}" r="3" fill="#ff4f7b"/><circle cx="${x + 25}" cy="${y + 41}" r="3" fill="#ffa24a"/><circle cx="${x + 36}" cy="${y + 41}" r="3" fill="#5ee0c1"/><text x="${x + 75}" y="${y + 100}" text-anchor="middle" font-family="Unbounded" font-weight="600" font-size="${i === 3 ? 18 : 20}" fill="${i === 3 ? "#5ee0c1" : "#b4a5ff"}">${v}</text></g>`;
+    if (i < 3) art += `<path d="M${x + 60} ${y + 150} l0 14 m-6 -6 l6 6 l6 -6" stroke="#ffa24a" stroke-width="2" fill="none" stroke-linecap="round" opacity="${o}"/>`;
+  });
+  document.getElementById("c4art").innerHTML = art;
+})();
+
+// ---------------- 5 · Strata ----------------
+(function strata() {
+  const cos = Math.cos(Math.PI / 6), sin = 0.5;
+  const W = 210, D = 210;
+  const iso = (ox, oy) => (x, y, z) => [ox + (x - y) * cos, oy + (x + y) * sin - z];
+  let s = `<defs><filter id="s-glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="12"/></filter>
+    <pattern id="s-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#241c36"/><rect width="3" height="8" fill="#30264a"/></pattern></defs>`;
+  s += stars(90, 1440, 900, 1);
+  const layers = [
+    { k: "free", t: 40, label: "Free now", val: "78.2 GB" },
+    { k: 1, t: 58, label: "Safe to delete", val: "108 GB" },
+    { k: 2, t: 36, label: "Small cost", val: "63.4 GB" },
+    { k: 3, t: 36, label: "You decide", val: "63.7 GB" },
+    { k: "c", t: 9, label: "Duplicates", val: "3.1 GB" },
+    { k: "kept", t: 40, label: "Kept: apps and your files", val: "337 GB" },
+  ];
+  const poly = (pts, fill, extra = "") => `<polygon points="${pts.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ")}" fill="${fill}" ${extra}/>`;
+  const box = (P, x0, y0, x1, y1, zb, zt, top, left, right, stroke = "") => {
+    return (
+      poly([P(x0, y1, zt), P(x1, y1, zt), P(x1, y1, zb), P(x0, y1, zb)], left, stroke) +
+      poly([P(x1, y0, zt), P(x1, y1, zt), P(x1, y1, zb), P(x1, y0, zb)], right, stroke) +
+      poly([P(x0, y0, zt), P(x1, y0, zt), P(x1, y1, zt), P(x0, y1, zt)], top, stroke)
+    );
+  };
+  // Draw bottom layer first; each layer steps right so its top face shows.
+  const baseX = 470;
+  const order = [...layers].reverse();
+  let z = 0;
+  const placed = [];
+  order.forEach((L, idx) => {
+    const step = layers.length - 1 - idx; // top layer has step 0
+    placed.push({ L, step, zb: z, zt: z + L.t });
+    z += L.t + 30;
+  });
+  const lifted = [];
+  for (const { L, step, zb, zt } of placed) {
+    const ox = baseX + step * 54, oy = 650;
+    const P = iso(ox, oy);
+    const c = L.k === "kept" ? "#2a2140" : L.k === "free" ? COL.free : COL[L.k];
+    if (L.k === "free") {
+      s += box(P, 0, 0, W, D, zb, zt, "rgb(94 224 193 / .10)", "rgb(94 224 193 / .07)", "rgb(94 224 193 / .05)", 'stroke="#5ee0c1" stroke-opacity=".45" stroke-width="1.2"');
+    } else if (L.k === "kept") {
+      s += box(P, 0, 0, W, D, zb, zt, "url(#s-hatch)", "#1c1629", "#231b33", 'stroke="#fff" stroke-opacity=".06"');
+    } else {
+      s += box(P, 0, 0, W, D, zb, zt, mix(c, 0.1), mix(c, 0.35, "#120c1a"), mix(c, 0.5, "#120c1a"), 'stroke="#fff" stroke-opacity=".12"');
+      // blocks on the top face, one per row, sized by what they free
+      const blocks = squarify(T[L.k].map(([n, v]) => ({ n, v, picked: PICKED.has(n) })), 0, 0, W, D);
+      blocks.forEach((b, i) => {
+        const g = 3;
+        const x0 = b.x + g, y0 = b.y + g, x1 = b.x + b.w - g, y1 = b.y + b.h - g;
+        if (x1 - x0 < 2 || y1 - y0 < 2) return;
+        if (b.picked) lifted.push({ P, x0, y0, x1, y1, zt, b, k: L.k });
+        else s += box(P, x0, y0, x1, y1, zt, zt + 4, mix(c, 0.05 + (i % 3) * 0.08, i % 2 ? "#ffffff" : "#1a1224"), mix(c, 0.45, "#120c1a"), mix(c, 0.55, "#120c1a"));
+      });
+    }
+    // label to the left, with a leader line
+    const [lx, ly] = P(0, D, (zb + zt) / 2);
+    s += `<line x1="${lx - 8}" y1="${ly}" x2="${lx - 46}" y2="${ly}" stroke="${L.k === "kept" ? "#6c6383" : c}" stroke-opacity=".7" stroke-width="1.3"/><circle cx="${lx - 8}" cy="${ly}" r="2.6" fill="${L.k === "kept" ? "#6c6383" : c}"/>`;
+    s += `<text x="${lx - 56}" y="${ly - 3}" text-anchor="end" font-family="Figtree" font-weight="700" font-size="14" fill="#e9e3f6">${L.label}</text><text x="${lx - 56}" y="${ly + 15}" text-anchor="end" font-family="Unbounded" font-weight="600" font-size="13" fill="${L.k === "kept" ? "#a39ab8" : c}">${L.val}</text>`;
+  }
+  // lifted blocks: raised high above their layer, glowing amber, with a beam down to where they were
+  for (const { P, x0, y0, x1, y1, zt, b } of lifted) {
+    const lift = 60;
+    const [bx, by] = P((x0 + x1) / 2, (y0 + y1) / 2, zt);
+    const [tx, ty] = P((x0 + x1) / 2, (y0 + y1) / 2, zt + lift);
+    s += `<line x1="${bx}" y1="${by}" x2="${tx}" y2="${ty}" stroke="#ffa24a" stroke-opacity=".5" stroke-width="2" stroke-dasharray="3 5"/>`;
+    s += poly([P(x0, y0, zt + 1), P(x1, y0, zt + 1), P(x1, y1, zt + 1), P(x0, y1, zt + 1)], "rgb(255 162 74 / .12)", 'stroke="#ffa24a" stroke-opacity=".6" stroke-dasharray="4 4"');
+    s += `<g filter="url(#s-glow)" opacity=".6">${box(P, x0, y0, x1, y1, zt + lift, zt + lift + 16, "#ffa24a", "#ff8f3a", "#e07a2c")}</g>`;
+    s += box(P, x0, y0, x1, y1, zt + lift, zt + lift + 16, "#ffc27d", "#e9842f", "#c96a22", 'stroke="#ffe0b8" stroke-opacity=".5"');
+    if (b.v > 8) s += `<text x="${tx}" y="${ty - 13}" text-anchor="middle" font-family="Unbounded" font-weight="600" font-size="13" fill="#4a2408">${gb(b.v)}</text>`;
+  }
+  document.getElementById("c5svg").innerHTML = s;
+})();
+</script>
+</body>
+</html>
