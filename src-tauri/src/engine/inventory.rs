@@ -93,6 +93,10 @@ fn read_uninstall(inv: &mut Inventory) {
             }
             let publisher: String = k.get_value("Publisher").unwrap_or_default();
             inv.apps.push(norm(&name));
+            // "Opera Software" as one word too, since that is how its folders are named.
+            if norm(&publisher).len() >= 4 {
+                inv.tokens.insert(norm(&publisher));
+            }
             for w in name.split(|c: char| !c.is_alphanumeric()).chain(publisher.split(|c: char| !c.is_alphanumeric())) {
                 let w = norm(w);
                 if w.len() >= 4 {
@@ -155,6 +159,15 @@ fn read_services(inv: &mut Inventory) {
         let image: String = k.get_value("ImagePath").unwrap_or_default();
         let image = image.trim_start_matches(r"\??\");
         if let Some(dir) = path_in(image) {
+            // A running service vouches for its folder's name wherever else that name appears (ProgramData too).
+            if !dir.to_lowercase().starts_with(r"c:\windows") {
+                if let Some(name) = Path::new(&dir).file_name() {
+                    let w = norm(&name.to_string_lossy());
+                    if w.len() >= 4 {
+                        inv.tokens.insert(w);
+                    }
+                }
+            }
             inv.services.push(format!("{}\\", dir.to_lowercase()));
         }
     }
@@ -280,8 +293,24 @@ fn read_distros(inv: &mut Inventory) {
     }
 }
 
+/// Tools on the PATH (Chocolatey, Flutter, platform-tools) are in use even without an installer entry.
+fn read_path(inv: &mut Inventory) {
+    let mut path = std::env::var("PATH").unwrap_or_default();
+    #[cfg(windows)]
+    {
+        use winreg::{enums::*, RegKey};
+        let user: String = RegKey::predef(HKEY_CURRENT_USER).open_subkey("Environment").and_then(|k| k.get_value("Path")).unwrap_or_default();
+        path.push(';');
+        path.push_str(&user);
+    }
+    for dir in path.split(';').map(|d| d.trim().trim_end_matches('\\')).filter(|d| d.len() > 3) {
+        inv.install_dirs.push(dir.to_lowercase());
+    }
+}
+
 pub fn gather() -> Inventory {
     let mut inv = Inventory::default();
+    read_path(&mut inv);
     #[cfg(windows)]
     {
         read_uninstall(&mut inv);

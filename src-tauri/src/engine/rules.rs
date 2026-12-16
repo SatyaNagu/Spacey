@@ -219,6 +219,17 @@ static SYSTEM_NAMES: &[&str] = &[
     "easyanticheateos", "riotgames", "riotclient", "rockstargames", "socialclub", "battleye", "gamesave",
 ];
 
+/// Games whose save or cache folder is named after a code name, not the game.
+static GAME_FOLDERS: &[(&str, &str)] = &[
+    ("discovery", "thefinals"),
+    ("b1", "blackmyth"),
+    ("pioneergame", "arcraiders"),
+    ("tslgame", "pubg"),
+    ("pal", "palworld"),
+    ("fortnitegame", "fortnite"),
+    ("embark", "thefinals"),
+];
+
 fn is_system_name(name: &str) -> bool {
     let n = norm(name);
     n.starts_with("microsoft") || n.starts_with("windows") || SYSTEM_NAMES.contains(&n.as_str())
@@ -520,7 +531,8 @@ impl Ctx<'_> {
             let real = real_case(&path);
             let app_real = real_case(&real[..real.to_lowercase().find(&format!("\\{app}")).map(|i| i + app.len() + 1).unwrap_or(real.len())]);
             let label = Path::new(&app_real).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or(app);
-            let title = format!("{label} shader cache");
+            let leaf = Path::new(&real).file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
+            let title = format!("{label} {leaf} cache");
             let targets = self.targets(&format!("+{real}"));
             self.push(out, 2, G_SHADER, &title, "Rebuilt the next time it runs; the first launch is slower.", targets, false, Action::Delete, None);
         }
@@ -657,6 +669,9 @@ impl Ctx<'_> {
                 }
                 let Some(stat) = self.idx.stat(&path) else { continue };
                 if stat.size < 100 * MB || self.inv.linked(name.trim_start_matches('.'), &path) {
+                    continue;
+                }
+                if GAME_FOLDERS.iter().any(|(folder, game)| norm(&name) == *folder && self.inv.has_game(game)) {
                     continue;
                 }
                 let when = super::fmt_month(stat.newest);
