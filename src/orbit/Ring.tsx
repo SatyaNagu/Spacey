@@ -95,7 +95,7 @@ const shift = (a0: number, a1: number, d: number) => {
 };
 
 /** Where everything on the ring goes. Worked out once per change of picks or view, never on a hover. */
-function computeGeo(s: Spacey, focus: Focus, w: number, h: number): Geo {
+function computeGeo(s: Spacey, focus: Focus, w: number, h: number, scanView = false): Geo {
   const cx = w / 2, cy = h / 2;
   // Names beside the ring need room; in a narrow window the ring takes the space and the centre names things instead.
   const roomy = w > 760;
@@ -105,7 +105,7 @@ function computeGeo(s: Spacey, focus: Focus, w: number, h: number): Geo {
   const r2: [number, number] = [R * 0.575, R * 0.8];
   const r3: [number, number] = [R * 0.815, R * 0.875];
   const pull = R * 0.07;
-  const scanned = s.phase === "ready" || s.phase === "cleaning" || s.phase === "report";
+  const scanned = !scanView && (s.phase === "ready" || s.phase === "cleaning" || s.phase === "report");
   const live = s.liveSize;
   const groupBytes = (t: 1 | 2 | 3) => s.groups[t].reduce((a, g) => a + g.items.reduce((b, i) => b + live(i.id), 0), 0);
   const bytesOf: Record<Kind, number> = { 1: groupBytes(1), 2: groupBytes(2), 3: groupBytes(3), c: s.copies.reduce((a, d) => a + live(d.id), 0) };
@@ -299,22 +299,8 @@ const RingSvg = memo(function RingSvg({ geo, focus, ready, onHover, onPick, onTi
         );
       })}
 
-      {/* the scan sweeping round what is used */}
-      {usedBlock && scanShare > 0 && (
-        <>
-          <path d={arc(cx, cy, r1[0], r1[1], usedBlock.a0, usedBlock.a0 + (usedBlock.a1 - usedBlock.a0) * scanShare)} fill="#b4a5ff" opacity={0.55} />
-          {(() => {
-            const a = usedBlock.a0 + (usedBlock.a1 - usedBlock.a0) * scanShare;
-            const [x0, y0] = point(cx, cy, hubR + 6, a), [x1, y1] = point(cx, cy, r3[1] + 10, a);
-            return (
-              <>
-                <line x1={x0} y1={y0} x2={x1} y2={y1} className="o-sweep-halo" />
-                <line x1={x0} y1={y0} x2={x1} y2={y1} className="o-sweep" />
-              </>
-            );
-          })()}
-        </>
-      )}
+      {/* what is used fills in as the scan reads through it */}
+      {usedBlock && scanShare > 0 && <path d={arc(cx, cy, r1[0], r1[1], usedBlock.a0, usedBlock.a0 + (usedBlock.a1 - usedBlock.a0) * scanShare)} fill="#b4a5ff" opacity={0.6} />}
 
       {/* middle and outer rings: findings, and the things inside them */}
       {geo.segs.map((x) => {
@@ -348,6 +334,76 @@ const RingSvg = memo(function RingSvg({ geo, focus, ready, onHover, onPick, onTi
     </svg>
   );
 });
+
+const BEAM_S = 2.6;
+const TIERS = ["#b4a5ff", "#ff4f7b", "#7aa2ff"];
+
+/** A small, steady set of places on the ring where blips light up as the beam passes. */
+function blipSpots(): { a: number; r: number; c: string; s: number }[] {
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  return Array.from({ length: 18 }, () => ({ a: rnd() * TAU, r: 0.6 + rnd() * 0.27, c: TIERS[Math.floor(rnd() * 3)], s: 5 + rnd() * 5 }));
+}
+const BLIPS = blipSpots();
+
+/** When the beam started turning, so the reveal at the end can pick up from where it points. */
+let beamStart = 0;
+/** Where the beam points now, in degrees clockwise from the top. */
+function beamAngle(): number {
+  if (!beamStart) return 0;
+  return (((performance.now() - beamStart) / (BEAM_S * 1000)) * 360) % 360;
+}
+/** How long the last sweep takes, painting the results in behind the beam. */
+const REVEAL_MS = 1150;
+
+/**
+ * While Spacey reads the drive: a radar beam sweeps the rings, blips in the tier colours light up as
+ * it passes, and two small satellites drift on the outer orbits. Sorting keeps the same sweep, so
+ * nothing jumps. Every piece is a layer the graphics card turns or fades on its own, so the scene
+ * costs next to nothing, and it all waits while the window is minimised.
+ */
+const ScanScene = memo(function ScanScene({ geo }: { geo: Geo }) {
+  const { cx, cy, R } = geo;
+  useLayoutEffect(() => {
+    beamStart = performance.now();
+  }, []);
+  return (
+    <div className="o-scanfx" style={{ left: cx - R, top: cy - R, width: R * 2, height: R * 2 }} aria-hidden>
+      {[1.02, 1.12].map((k, i) => (
+        <div key={k} className="o-sat" style={{ inset: R - R * k, animationDuration: `${i ? 34 : 22}s` }}>
+          <i />
+        </div>
+      ))}
+      <div className="o-beam" style={{ animationDuration: `${BEAM_S}s` }} />
+      {BLIPS.map((b, i) => (
+        <i
+          key={i}
+          className="o-blip"
+          style={{
+            left: R + b.r * R * Math.sin(b.a) - b.s / 2,
+            top: R - b.r * R * Math.cos(b.a) - b.s / 2,
+            width: b.s,
+            height: b.s,
+            background: b.c,
+            boxShadow: `0 0 ${b.s * 1.6}px ${b.c}`,
+            animationDuration: `${BEAM_S}s`,
+            animationDelay: `${((((b.a % TAU) + TAU) % TAU) / TAU) * BEAM_S}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+});
+
+/** The beam's last pass: one turn, from where it was, painting the results in behind its edge. */
+function RevealBeam({ geo }: { geo: Geo }) {
+  const { cx, cy, R } = geo;
+  return (
+    <div className="o-scanfx" style={{ left: cx - R, top: cy - R, width: R * 2, height: R * 2 }} aria-hidden>
+      <div className="o-beam o-beam-once" />
+    </div>
+  );
+}
 
 interface Props {
   s: Spacey;
@@ -407,17 +463,21 @@ export function Ring({ s, focus, onFocus }: Props) {
   // ---- views: the one showing, and the one leaving while the change plays ----
   const scanned = s.phase === "ready" || s.phase === "cleaning" || s.phase === "report";
   const base = `${focus ?? "all"}|${scanned ? "s" : "u"}`;
-  type Layer = { id: number; base: string; focus: Focus; leaving: boolean; dir: "in" | "out" | "appear" };
+  type Layer = { id: number; base: string; focus: Focus; leaving: boolean; dir: "in" | "out" | "appear" | "reveal"; from: number };
   const nextId = useRef(1);
-  const [layers, setLayers] = useState<Layer[]>([{ id: 0, base, focus, leaving: false, dir: "appear" }]);
+  const [layers, setLayers] = useState<Layer[]>([{ id: 0, base, focus, leaving: false, dir: "appear", from: 0 }]);
   useEffect(() => {
+    let wait = SWAP_MS;
     setLayers((prev) => {
       const now = prev.find((l) => !l.leaving);
       if (now && now.base === base) return prev;
-      const dir: Layer["dir"] = focus && now && !now.focus ? "in" : !focus && now?.focus ? "out" : "appear";
-      return [...prev.filter((l) => !l.leaving).map((l) => ({ ...l, leaving: true, dir })), { id: nextId.current++, base, focus, leaving: false, dir }];
+      const reveal = !!now && now.base.endsWith("|u") && base.endsWith("|s") && !focus;
+      const dir: Layer["dir"] = reveal ? "reveal" : focus && now && !now.focus ? "in" : !focus && now?.focus ? "out" : "appear";
+      const from = reveal ? beamAngle() : 0;
+      if (reveal) wait = REVEAL_MS + 80;
+      return [...prev.filter((l) => !l.leaving).map((l) => ({ ...l, leaving: true, dir, from })), { id: nextId.current++, base, focus, leaving: false, dir, from }];
     });
-    const t = window.setTimeout(() => setLayers((prev) => prev.filter((l) => !l.leaving)), SWAP_MS);
+    const t = window.setTimeout(() => setLayers((prev) => prev.filter((l) => !l.leaving)), wait);
     return () => window.clearTimeout(t);
   }, [base, focus]);
 
@@ -430,7 +490,9 @@ export function Ring({ s, focus, onFocus }: Props) {
           key={l.id}
           s={s}
           focus={l.focus}
+          view={l.base.endsWith("|s") ? "s" : "u"}
           dir={l.dir}
+          from={l.from}
           leaving={l.leaving}
           w={dim.w}
           h={dim.h}
@@ -451,7 +513,11 @@ export function Ring({ s, focus, onFocus }: Props) {
 interface LayerProps {
   s: Spacey;
   focus: Focus;
-  dir: "in" | "out" | "appear";
+  /** What this view is of: the drive being scanned ("u"), or the results ("s"). */
+  view: "u" | "s";
+  dir: "in" | "out" | "appear" | "reveal";
+  /** For a reveal: where the beam pointed when the results arrived, in degrees. */
+  from: number;
   leaving: boolean;
   w: number;
   h: number;
@@ -465,12 +531,15 @@ interface LayerProps {
   stageRef: RefObject<HTMLDivElement | null>;
 }
 
-function RingLayer({ s, focus, dir, leaving, w, h, scanShare, dragging, setDragging, onFocus, onTier, onSegHover, onPick, stageRef }: LayerProps) {
+function RingLayer({ s, focus, view, dir, from, leaving, w, h, scanShare: liveShare, dragging, setDragging, onFocus, onTier, onSegHover, onPick, stageRef }: LayerProps) {
+  // A scan view always draws the scan, even while it is wiped away after the results arrive.
+  const scanView = view === "u";
+  const scanShare = scanView && s.phase !== "idle" && s.phase !== "scanning" ? 1 : liveShare;
   const geo = useMemo(
-    () => computeGeo(s, focus, w, h),
+    () => computeGeo(s, focus, w, h, scanView),
     // Recomputed when picks, findings, progress of a clean or the view change: never on a hover.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [s.groups, s.copies, s.picked, s.pickedCopies, s.done, s.phase, s.free, s.total, s.liveSize, focus, w, h],
+    [s.groups, s.copies, s.picked, s.pickedCopies, s.done, s.phase, s.free, s.total, s.liveSize, focus, w, h, scanView],
   );
   const { cx, cy, hubR, r3, cand } = geo;
   const cleaning = s.phase === "cleaning";
@@ -518,32 +587,37 @@ function RingLayer({ s, focus, dir, leaving, w, h, scanShare, dragging, setDragg
   const move = (e: PointerEvent<SVGElement>) => dragging && s.setDepth(depthOf(toAngle(e)));
 
   return (
-    <div className="o-layer" data-dir={dir} data-leaving={leaving || undefined}>
-      <RingSvg geo={geo} focus={focus} ready={s.ready} onHover={onSegHover} onPick={onPick} onTier={onTier} scanShare={scanShare} />
-      {showHand && (
-        <svg className="o-handsvg" width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
-          {/* drawn pointing up, then turned, so it glides from one pick to the next */}
-          <g className="o-hand-rot" style={{ transform: `rotate(${(handA * 180) / Math.PI}deg)`, transformOrigin: `${cx}px ${cy}px` }}>
-            <g className="o-hand" onPointerDown={down} onPointerMove={move} onPointerUp={() => setDragging(false)} onPointerCancel={() => setDragging(false)}>
-              <line x1={cx} y1={cy - hubR - 2} x2={cx} y2={cy - r3[1] - 14} stroke="transparent" strokeWidth={24} />
-              <line x1={cx} y1={cy - hubR - 2} x2={cx} y2={cy - r3[1] - 14} className="o-hand-halo" />
-              <line x1={cx} y1={cy - hubR - 2} x2={cx} y2={cy - r3[1] - 14} className="o-hand-line" />
-              <circle cx={cx} cy={cy - r3[1] - 30} r={19} className="o-knob-halo" />
-              <circle cx={cx} cy={cy - r3[1] - 30} r={15} className="o-knob" />
-              <path d={`M${cx - 3} ${cy - r3[1] - 35}l-4 5 4 5M${cx + 3} ${cy - r3[1] - 35}l4 5 -4 5`} className="o-knob-mark" />
+    <div className="o-layer" data-dir={dir} data-leaving={leaving || undefined} style={{ ["--from" as string]: `${from}deg` }}>
+      {/* The drawing is swept in (or out) by the beam; the centre crossfades instead. */}
+      <div className="o-art">
+        <RingSvg geo={geo} focus={focus} ready={s.ready} onHover={onSegHover} onPick={onPick} onTier={onTier} scanShare={scanShare} />
+        {showHand && (
+          <svg className="o-handsvg" width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
+            {/* drawn pointing up, then turned, so it glides from one pick to the next */}
+            <g className="o-hand-rot" style={{ transform: `rotate(${(handA * 180) / Math.PI}deg)`, transformOrigin: `${cx}px ${cy}px` }}>
+              <g className="o-hand" onPointerDown={down} onPointerMove={move} onPointerUp={() => setDragging(false)} onPointerCancel={() => setDragging(false)}>
+                <line x1={cx} y1={cy - hubR - 2} x2={cx} y2={cy - r3[1] - 14} stroke="transparent" strokeWidth={24} />
+                <line x1={cx} y1={cy - hubR - 2} x2={cx} y2={cy - r3[1] - 14} className="o-hand-halo" />
+                <line x1={cx} y1={cy - hubR - 2} x2={cx} y2={cy - r3[1] - 14} className="o-hand-line" />
+                <circle cx={cx} cy={cy - r3[1] - 30} r={19} className="o-knob-halo" />
+                <circle cx={cx} cy={cy - r3[1] - 30} r={15} className="o-knob" />
+                <path d={`M${cx - 3} ${cy - r3[1] - 35}l-4 5 4 5M${cx + 3} ${cy - r3[1] - 35}l4 5 -4 5`} className="o-knob-mark" />
+              </g>
             </g>
-          </g>
-        </svg>
-      )}
+          </svg>
+        )}
+      </div>
+      {!geo.scanned && !leaving && (s.phase === "scanning" || s.phase === "sorting") && <ScanScene geo={geo} />}
+      {dir === "reveal" && !leaving && <RevealBeam geo={geo} />}
       <div className="o-hub" style={{ left: cx - hubR * 0.86, top: cy - hubR * 0.86, width: hubR * 1.72, height: hubR * 1.72, fontSize: hubR / 9 }}>
-        <Hub s={s} geo={geo} focus={focus} active={!leaving} onFocus={onFocus} />
+        <Hub s={s} geo={geo} focus={focus} active={!leaving} scanView={scanView} onFocus={onFocus} />
       </div>
     </div>
   );
 }
 
 /** The centre of the ring: what the pointer is on, or else the drive. The only part that redraws on a hover. */
-function Hub({ s, geo, focus, active, onFocus }: { s: Spacey; geo: Geo; focus: Focus; active: boolean; onFocus: (f: Focus) => void }) {
+function Hub({ s, geo, focus, active, scanView, onFocus }: { s: Spacey; geo: Geo; focus: Focus; active: boolean; scanView: boolean; onFocus: (f: Focus) => void }) {
   const hoverId = useHover((h) => (active && h && (h.kind === "group" || h.kind === "item" || h.kind === "copy") ? h.id : null));
   const { hubR, kept, bytesOf } = geo;
   const drive = s.root.replace(/\\$/, "");
@@ -562,20 +636,32 @@ function Hub({ s, geo, focus, active, onFocus }: { s: Spacey; geo: Geo; focus: F
         </button>
       </>
     );
-  } else if (s.phase === "scanning" || s.phase === "sorting") {
+  } else if (s.phase === "scanning" || s.phase === "sorting" || scanView) {
     hubKey = "scan";
-    hub = (
-      <>
-        <Loader size={hubR * 0.32} />
-        <span className="o-hub-title">{s.phase === "sorting" ? "Sorting into three tiers" : `Looking through ${drive}`}</span>
-        {s.phase === "scanning" && s.progress && (
-          <span className="o-hub-note">
-            {size(s.progress.done)} of {size(s.progress.total)}
-            {s.progress.label ? ` · ${Number(s.progress.label).toLocaleString()} files` : ""}
+    hubKey = s.phase === "scanning" ? "scanning" : "sorting";
+    hub =
+      s.phase !== "scanning" ? (
+        <>
+          <span className="o-kicker">SORTING</span>
+          <span className="o-sortdots" aria-hidden>
+            <i />
+            <i />
+            <i />
           </span>
-        )}
-      </>
-    );
+          <span className="o-hub-title">Into three tiers</span>
+          <span className="o-hub-note">Safe, small cost, and the ones you decide</span>
+        </>
+      ) : (
+        <>
+          <span className="o-kicker">LOOKING THROUGH {drive}</span>
+          {/* Steps with each update of the scan, rather than running every frame. */}
+          <Big bytes={s.progress?.done ?? 0} />
+          <span className="o-hub-note">
+            of {size(s.progress?.total ?? Math.max(0, s.total - s.free))}
+            {s.progress?.label ? ` · ${Number(s.progress.label).toLocaleString()} files` : ""}
+          </span>
+        </>
+      );
   } else if (cleaning) {
     hubKey = "clean";
     hub = (

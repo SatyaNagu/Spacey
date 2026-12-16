@@ -309,10 +309,21 @@ export function Panel({ s, focus, onFocus }: Props) {
       ) : (
         <>
           <h3>{scanned ? "Choose what to delete" : s.phase === "idle" ? `Scan ${drive} to see what can be freed` : `Looking through ${drive}`}</h3>
-          <div className="o-panel-big">
-            {scanned ? size(all) : "—"}
-            {scanned && <span>can be freed on {drive}</span>}
-          </div>
+          {scanned ? (
+            <div className="o-panel-big">
+              {size(all)}
+              <span>can be freed on {drive}</span>
+            </div>
+          ) : s.phase === "scanning" || s.phase === "sorting" ? (
+            <>
+              <div className="o-panel-progress">
+                <b style={{ transform: `scaleX(${s.phase === "sorting" ? 1 : s.progress && s.progress.total ? Math.max(0.02, s.progress.done / s.progress.total) : 0.02})` }} />
+              </div>
+              <p className="o-panel-note">{s.phase === "sorting" ? "Sorting what it found into three tiers…" : "Reading the drive. What it finds shows up here, sorted from safe to “you decide”."}</p>
+            </>
+          ) : (
+            <p className="o-panel-note">Spacey looks through the drive and sorts what it can free into three tiers. Nothing is deleted until you tick it and hold the button.</p>
+          )}
           <div className="o-tiers">
             {ROWS.map((r) => {
               const bytes = tierBytes(r.k);

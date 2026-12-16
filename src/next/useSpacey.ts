@@ -118,10 +118,20 @@ export function useSpacey() {
       setProgress(null);
       setCopyProgress(null);
       try {
+        // The engine may report many times a second; the screen takes about 8 updates a second,
+        // which reads just as smoothly and leaves the processor free, on a slow PC above all.
+        let shown = 0;
         const result = await api.scan(target, (p) => {
           if (token !== scanToken.current) return;
+          if (p.phase === "sort") {
+            setProgress(p);
+            setPhase("sorting");
+            return;
+          }
+          const now = performance.now();
+          if (now - shown < 120) return;
+          shown = now;
           setProgress(p);
-          if (p.phase === "sort") setPhase("sorting");
         });
         if (token !== scanToken.current) return;
         setScan(result);
@@ -130,7 +140,14 @@ export function useSpacey() {
         setScannedAt(Date.now());
         setPhase("ready");
         setProgress(null);
-        const found = await api.findCopies((p) => token === scanToken.current && setCopyProgress(p));
+        let copyShown = 0;
+        const found = await api.findCopies((p) => {
+          if (token !== scanToken.current) return;
+          const now = performance.now();
+          if (now - copyShown < 200) return;
+          copyShown = now;
+          setCopyProgress(p);
+        });
         if (token !== scanToken.current) return;
         setDupes(found);
         setCopyProgress(null);
