@@ -289,7 +289,7 @@ export function Panel({ s, focus, hover, onFocus, onHover }: Props) {
                   <span className="o-dot" />
                   <span className="o-tier-name">
                     {r.name}
-                    <small>{got > 0 ? `${size(got)} ticked` : r.k === "c" ? (r.k === "c" && !s.copiesDone ? "looking…" : `${s.copies.length} sets`) : `${s.groups[r.k].length} findings`}</small>
+                    <small>{!scanned ? r.desc : got > 0 ? `${size(got)} ticked` : r.k === "c" ? (!s.copiesDone ? "looking…" : `${s.copies.length} sets`) : `${s.groups[r.k].length} findings`}</small>
                   </span>
                   <span className="o-tier-size">{looking ? <Loader size={16} /> : scanned ? size(bytes) : ""}</span>
                   <span className="o-tier-go" aria-hidden>

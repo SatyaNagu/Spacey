@@ -85,7 +85,9 @@ export function Ring({ s, focus, hover, onFocus, onHover }: Props) {
 
   const { w, h } = dim;
   const cx = w / 2, cy = h / 2;
-  const R = Math.max(180, Math.min(h / 2 - 30, w / 2 - 215));
+  // Names beside the ring need room; in a narrow window the ring takes the space and the centre names things instead.
+  const roomy = w > 760;
+  const R = Math.max(110, Math.min(h / 2 - 30, w / 2 - (roomy ? 215 : 26)));
   const hubR = R * 0.4;
   const r1: [number, number] = [R * 0.45, R * 0.555];
   const r2: [number, number] = [R * 0.575, R * 0.8];
@@ -170,10 +172,12 @@ export function Ring({ s, focus, hover, onFocus, onHover }: Props) {
     const L = a1 - a0 > Math.PI ? 1 : 0;
     return `M${x0} ${y0}A${rb} ${rb} 0 ${L} 1 ${x1} ${y1}L${x2} ${y2}A${ra} ${ra} 0 ${L} 0 ${x3} ${y3}Z`;
   };
+  // A short path centred on the arc's middle, so even a label on a very long arc sits where it belongs.
   const textArc = (r: number, a0: number, a1: number) => {
     const mid = (a0 + a1) / 2;
+    const half = Math.min((a1 - a0) / 2, 0.9);
     const flip = Math.cos(mid) < -0.2;
-    const [x0, y0] = P(r, flip ? a1 : a0), [x1, y1] = P(r, flip ? a0 : a1);
+    const [x0, y0] = P(r, flip ? mid + half : mid - half), [x1, y1] = P(r, flip ? mid - half : mid + half);
     return `M${x0} ${y0}A${r} ${r} 0 0 ${flip ? 0 : 1} ${x1} ${y1}`;
   };
   const shift = (a0: number, a1: number, d: number) => {
@@ -227,7 +231,7 @@ export function Ring({ s, focus, hover, onFocus, onHover }: Props) {
   // ---- labels for the bigger findings, pushed apart so none overlap ----
   const minSpan = focus ? 0.05 : 0.1;
   const labels = segs
-    .filter((x) => x.kind !== "item" && !x.gone && (x.a1 - x.a0 >= minSpan || x.share > 0))
+    .filter((x) => roomy && x.kind !== "item" && !x.gone && (x.a1 - x.a0 >= minSpan || x.share > 0))
     .map((x) => {
       const m = (x.a0 + x.a1) / 2;
       const out = x.share > 0 ? pull : 0;
@@ -328,7 +332,7 @@ export function Ring({ s, focus, hover, onFocus, onHover }: Props) {
             → <b>{sizeParts(afterShown).join(" ")}</b> after freeing
           </span>
         ) : (
-          <span className="o-hub-note">Choose what to delete in the list on the right, or click a slice of the ring.</span>
+          <span className="o-hub-note">Choose what to delete in the list, or click a slice of the ring.</span>
         )}
         <span className="o-hub-small">
           kept {size(kept)} · {size(s.total)} drive
