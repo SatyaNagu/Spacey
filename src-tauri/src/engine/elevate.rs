@@ -68,14 +68,23 @@ pub fn run_elevated(job: &str) -> Result<Vec<ItemReport>, String> {
     read_result(job).ok_or_else(|| "The administrator pass did not report back.".into())
 }
 
+/// The file without a UTF-8 byte-order mark, which Windows tools like to add and JSON readers refuse.
+fn read_json_bytes(path: &str) -> Option<Vec<u8>> {
+    let mut bytes = fs::read(path).ok()?;
+    if bytes.starts_with(&[0xEF, 0xBB, 0xBF]) {
+        bytes.drain(..3);
+    }
+    Some(bytes)
+}
+
 pub fn read_result(job: &str) -> Option<Vec<ItemReport>> {
-    let job: Job = serde_json::from_slice(&fs::read(job).ok()?).ok()?;
-    serde_json::from_slice(&fs::read(&job.out).ok()?).ok()
+    let job: Job = serde_json::from_slice(&read_json_bytes(job)?).ok()?;
+    serde_json::from_slice(&read_json_bytes(&job.out)?).ok()
 }
 
 /// The administrator copy's whole life: clear the job, write the outcome, exit.
 pub fn finish_main(job_path: &str) -> i32 {
-    let Ok(bytes) = fs::read(job_path) else { return 2 };
+    let Some(bytes) = read_json_bytes(job_path) else { return 2 };
     let Ok(job) = serde_json::from_slice::<Job>(&bytes) else { return 3 };
     let inv = inventory::gather();
     let cleaner = Cleaner { inv: &inv, elevated: super::win::elevated(), finishing: true };
