@@ -132,6 +132,11 @@ export function Core(p: Props) {
   const cleaning = p.phase === "cleaning";
   const afterTop = Math.max(H - afterY, nowTop + 74);
   const expectedLeft = p.report ? p.report.left : 0;
+  // The hover tag sits beside its slice, but steps clear of the free-space marks so neither hides the other.
+  let tagTop = hovered ? H - hovered.bottom - hovered.height / 2 : 0;
+  for (const mark of showAfter || cleaning ? [nowTop, afterTop] : [nowTop]) {
+    if (Math.abs(tagTop - mark) < 46) tagTop = mark + 46;
+  }
 
   return (
     <div className="core" data-phase={p.phase} data-settled={settled || undefined}>
@@ -261,7 +266,7 @@ export function Core(p: Props) {
           </div>
         )}
         {hovered && (
-          <div className={`mark mark-hover k-${hovered.kind}`} style={{ top: H - hovered.bottom - hovered.height / 2 }}>
+          <div className={`mark mark-hover k-${hovered.kind}`} style={{ top: tagTop }}>
             <span className="hover-num">{hovered.label}</span>
             <span className="hover-title">{hovered.title}</span>
             <span className="hover-size">{size(hovered.size)}</span>
