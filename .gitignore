@@ -1,0 +1,12 @@
+node_modules
+dist
+
+# Rust build output and machine-specific cargo settings
+src-tauri/target
+src-tauri/.cargo
+src-tauri/gen
+
+# Built installers
+installer
+
+# Tool folders
