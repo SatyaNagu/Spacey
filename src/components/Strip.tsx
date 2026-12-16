@@ -4,6 +4,7 @@ import { extra } from "../App";
 import type { DupSet, Group, Item, Progress, ScanResult } from "../types";
 import { month, plural, ranges, shortPath, size, TIER_DESC, TIER_NAME } from "../format";
 import { parsePicks } from "../pick";
+import { Loader } from "./Logo";
 
 interface Props {
   phase: Phase;
@@ -114,6 +115,11 @@ export function Strip(p: Props) {
       </header>
 
       <div className="tiers">
+        {scanning && (
+          <div className="strip-loading">
+            <Loader size={54} label={p.phase === "sorting" ? "Sorting what it found into the three tiers…" : "Looking through your drive…"} />
+          </div>
+        )}
         {([1, 2, 3] as const).map((tier) => {
           const gs = p.groups[tier];
           const tierSize = gs.reduce((s, g) => s + g.size, 0);
@@ -131,7 +137,6 @@ export function Strip(p: Props) {
                 <span className="tier-size">{ready ? size(tierSize) : ""}</span>
                 {ready && gs.length > 0 && <span className="tier-take">{state === 1 ? "All picked" : `Pick all ${gs.length}`}</span>}
               </button>
-              {scanning && <div className="row-ghost" aria-hidden />}
               {ready && !gs.length && <p className="tier-none">Nothing here on this drive.</p>}
               {gs.map((g) => {
                 const st = groupState(g, p.picked);
@@ -172,11 +177,19 @@ export function Strip(p: Props) {
               <span className="tier-desc">Files you have more than once, exactly the same.</span>
             </span>
             <span className="tier-size">{p.copies.length ? size(p.copies.reduce((s, d) => s + extra(d), 0)) : ""}</span>
-            {p.copyProgress && <span className="tier-take">Looking for duplicates {Math.round((p.copyProgress.done / Math.max(1, p.copyProgress.total)) * 100)}%</span>}
+            {p.copyProgress && (
+              <span className="tier-take tier-loading">
+                <Loader size={16} label={`Looking for duplicates ${Math.round((p.copyProgress.done / Math.max(1, p.copyProgress.total)) * 100)}%`} />
+              </span>
+            )}
           </div>
           {p.copiesDone && p.copies.length > 0 && <p className="tier-none">These are exact copies. One copy stays; the others go to the Recycle Bin, so you can get them back.</p>}
           {p.copiesDone && !p.copies.length && <p className="tier-none">No duplicate files bigger than 1 MB.</p>}
-          {!p.copiesDone && ready && !p.copyProgress && <div className="row-ghost" aria-hidden />}
+          {!p.copiesDone && ready && !p.copyProgress && (
+            <p className="tier-none">
+              <Loader size={18} label="Looking for duplicates…" />
+            </p>
+          )}
           {p.copies.map((d, n) => {
             const on = p.pickedCopies.has(d.id);
             const isOpen = open.has(d.id);

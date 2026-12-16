@@ -3,6 +3,7 @@ import type { Phase } from "../App";
 import type { Progress, Report } from "../types";
 import { size, sizeParts, TIER_SHORT } from "../format";
 import { HoldButton } from "./HoldButton";
+import { Loader } from "./Logo";
 
 export interface Slice {
   key: string;
@@ -248,21 +249,26 @@ export function Core(p: Props) {
         {scanning && (
           <div className="mark mark-scan" style={{ top: Math.min(H - usedPx * scanFrac, H - 20) }}>
             {p.phase === "sorting" ? (
-              <span className="mark-sub">Sorting what it found…</span>
+              <Loader size={30} label={<span className="mark-sub">Sorting what it found…</span>} />
             ) : (
-              <>
-                <span className="mark-sub">Looking through {drive}</span>
-                <span className="mark-detail">
-                  {size(p.progress?.done ?? 0)} of {size(used)}
-                  {p.progress?.label ? ` · ${Number(p.progress.label).toLocaleString()} files` : ""}
-                </span>
-              </>
+              <Loader
+                size={30}
+                label={
+                  <span className="mark-stack">
+                    <span className="mark-sub">Looking through {drive}</span>
+                    <span className="mark-detail">
+                      {size(p.progress?.done ?? 0)} of {size(used)}
+                      {p.progress?.label ? ` · ${Number(p.progress.label).toLocaleString()} files` : ""}
+                    </span>
+                  </span>
+                }
+              />
             )}
           </div>
         )}
         {p.copyProgress && p.phase === "ready" && (
           <div className="mark mark-copies" style={{ top: H - rockPx }}>
-            <span className="mark-detail">Looking for duplicates {Math.round((p.copyProgress.done / Math.max(1, p.copyProgress.total)) * 100)}%</span>
+            <Loader size={20} label={<span className="mark-detail">Looking for duplicates {Math.round((p.copyProgress.done / Math.max(1, p.copyProgress.total)) * 100)}%</span>} />
           </div>
         )}
         {hovered && (

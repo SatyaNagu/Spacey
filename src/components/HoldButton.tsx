@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Loader } from "./Logo";
 
 const HOLD_MS = 900;
 
@@ -60,7 +61,7 @@ export function HoldButton({ label, busyLabel, busy, progress, onDone }: Props) 
       onBlur={stop}
     >
       <span className="hold-fill" />
-      <span className="hold-label">{busy ? busyLabel : holding ? "Keep holding…" : label}</span>
+      <span className="hold-label">{busy ? <Loader size={20} label={busyLabel} /> : holding ? "Keep holding…" : label}</span>
     </button>
   );
 }

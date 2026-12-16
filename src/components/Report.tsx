@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ItemReport, Report, Reason } from "../types";
 import { plural, shortPath, size } from "../format";
+import { Loader } from "./Logo";
 
 interface Props {
   report: Report;
@@ -110,7 +111,7 @@ export function ReportView({ report, adminState, onFinishAdmin, onCheckFinished,
               {kind === "admin" && r.adminCanFinish && (
                 <div className="finish">
                   <button className="finish-btn press" disabled={adminState === "waiting"} onClick={onFinishAdmin}>
-                    {adminState === "waiting" ? "Windows is asking for permission…" : `Finish with admin permission (${size(bytes)})`}
+                    {adminState === "waiting" ? <Loader size={20} label="Windows is asking for permission…" /> : `Finish with admin permission (${size(bytes)})`}
                   </button>
                   {adminState === "cancelled" && <p className="finish-note">You said no to the Windows prompt. Press again when you're ready.</p>}
                   {adminState === "failed" && <p className="finish-note">That didn't work. You can do it yourself below.</p>}
