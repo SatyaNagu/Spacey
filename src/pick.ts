@@ -23,6 +23,7 @@ export function parsePicks(text: string): Picks {
     .toLowerCase()
     .replace(/tier\s*/g, "t")
     .replace(/copies|copy/g, "c")
+    .replace(/\bc\s*:/g, " c ")
     .replace(/[–—]/g, "-")
     .replace(/\bt\s*([0-3])\s*:?/g, " t$1 ")
     .replace(/(^|[\s,;])(\d+)\s*:/g, "$1 t$2 ")
