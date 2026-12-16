@@ -103,7 +103,7 @@
   stroke-linejoin: round;
 }
 .o-glow-free {
-  stroke: #5ee0c1;
+  stroke: var(--free, #5ee0c1);
   stroke-opacity: 0.22;
   stroke-width: 12;
 }
@@ -1188,15 +1188,15 @@ html[data-lite] .o-hold {
   width: 0.75em;
   height: 0.75em;
   border-radius: 50%;
-  background: #b4a5ff;
+  background: var(--o1, var(--t1));
   animation: o-hop 900ms ease-in-out infinite;
 }
 .o-sortdots i:nth-child(2) {
-  background: #ff4f7b;
+  background: var(--o2, var(--t2));
   animation-delay: 150ms;
 }
 .o-sortdots i:nth-child(3) {
-  background: #7aa2ff;
+  background: var(--o3, var(--t3));
   animation-delay: 300ms;
 }
 @keyframes o-hop {

@@ -5,12 +5,13 @@ import type { Spacey } from "../next/useSpacey";
 import { useCount } from "../next/useCount";
 
 import { hoverStore, useHover, type Hover } from "./hover";
+import { palette, TIER_COL } from "./palette";
 
 export type Focus = 1 | 2 | 3 | "c" | null;
 type Kind = 1 | 2 | 3 | "c";
 export type { Hover };
 
-const COL: Record<Kind, string> = { 1: "#b4a5ff", 2: "#ff4f7b", 3: "#7aa2ff", c: "#d8d0ea" };
+const COL: Record<Kind, string> = TIER_COL;
 const NAME: Record<Kind, string> = { 1: TIER_NAME[1], 2: TIER_NAME[2], 3: TIER_NAME[3], c: "Duplicate files" };
 const SHORT: Record<Kind, string> = { 1: "SAFE", 2: "SMALL COST", 3: "YOU DECIDE", c: "COPIES" };
 const TAU = Math.PI * 2;
@@ -275,7 +276,7 @@ const RingSvg = memo(function RingSvg({ geo, focus, ready, onHover, onPick, onTi
       {/* inner ring: what the drive holds */}
       {geo.blocks.map((b) => {
         const isTier = b.key === 1 || b.key === 2 || b.key === 3 || b.key === "c";
-        const fill = b.key === "free" ? "#5ee0c1" : b.key === "kept" || b.key === "used" ? "url(#o-kept)" : COL[b.key as Kind];
+        const fill = b.key === "free" ? palette.free : b.key === "kept" || b.key === "used" ? "url(#o-kept)" : COL[b.key as Kind];
         const got = isTier ? geo.segs.filter((x) => x.kind !== "item" && x.tier === b.key).reduce((a, x) => a + x.bytes * x.share, 0) : 0;
         const share = isTier && b.bytes ? got / b.bytes : 0;
         const label = b.key === "free" ? "FREE" : b.key === "kept" ? "KEPT" : b.key === "used" ? "USED" : SHORT[b.key as Kind];
@@ -300,7 +301,7 @@ const RingSvg = memo(function RingSvg({ geo, focus, ready, onHover, onPick, onTi
       })}
 
       {/* what is used fills in as the scan reads through it */}
-      {usedBlock && scanShare > 0 && <path d={arc(cx, cy, r1[0], r1[1], usedBlock.a0, usedBlock.a0 + (usedBlock.a1 - usedBlock.a0) * scanShare)} fill="#b4a5ff" opacity={0.6} />}
+      {usedBlock && scanShare > 0 && <path d={arc(cx, cy, r1[0], r1[1], usedBlock.a0, usedBlock.a0 + (usedBlock.a1 - usedBlock.a0) * scanShare)} fill={palette.t1} opacity={0.6} />}
 
       {/* middle and outer rings: findings, and the things inside them */}
       {geo.segs.map((x) => {
@@ -330,13 +331,13 @@ const RingSvg = memo(function RingSvg({ geo, focus, ready, onHover, onPick, onTi
       })}
 
       <circle cx={cx} cy={cy} r={hubR} fill="url(#o-hubfill)" stroke="#fff" strokeOpacity={0.09} />
-      <circle cx={cx} cy={cy} r={hubR - 8} fill="none" stroke="#5ee0c1" strokeOpacity={0.16} strokeWidth={2} strokeDasharray="3 6" />
+      <circle cx={cx} cy={cy} r={hubR - 8} fill="none" stroke={palette.free} strokeOpacity={0.16} strokeWidth={2} strokeDasharray="3 6" />
     </svg>
   );
 });
 
 const BEAM_S = 2.6;
-const TIERS = ["#b4a5ff", "#ff4f7b", "#7aa2ff"];
+const TIERS = [palette.t1, palette.t2, palette.t3];
 
 /** A small, steady set of places on the ring where blips light up as the beam passes. */
 function blipSpots(): { a: number; r: number; c: string; s: number }[] {

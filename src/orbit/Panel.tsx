@@ -7,16 +7,17 @@ import { extra } from "../next/model";
 import type { Group, Item } from "../types";
 import type { Focus } from "./Ring";
 import { hoverStore, useHover } from "./hover";
+import { TIER_COL } from "./palette";
 
 const HOLD_MS = 1100;
 type Kind = 1 | 2 | 3 | "c";
 const ROWS: { k: Kind; name: string; desc: string; col: string }[] = [
-  { k: 1, name: TIER_NAME[1], desc: TIER_DESC[1], col: "#b4a5ff" },
-  { k: 2, name: TIER_NAME[2], desc: TIER_DESC[2], col: "#ff4f7b" },
-  { k: 3, name: TIER_NAME[3], desc: TIER_DESC[3], col: "#7aa2ff" },
-  { k: "c", name: "Duplicate files", desc: "Files you have more than once. One copy stays.", col: "#d8d0ea" },
+  { k: 1, name: TIER_NAME[1], desc: TIER_DESC[1], col: TIER_COL[1] },
+  { k: 2, name: TIER_NAME[2], desc: TIER_DESC[2], col: TIER_COL[2] },
+  { k: 3, name: TIER_NAME[3], desc: TIER_DESC[3], col: TIER_COL[3] },
+  { k: "c", name: "Duplicate files", desc: "Files you have more than once. One copy stays.", col: TIER_COL.c },
 ];
-const COL: Record<Kind, string> = { 1: "#b4a5ff", 2: "#ff4f7b", 3: "#7aa2ff", c: "#d8d0ea" };
+const COL: Record<Kind, string> = TIER_COL;
 
 function preview(text: string): string | null {
   if (!text.trim()) return null;

@@ -10,9 +10,11 @@ import OrbitApp from "./OrbitApp";
 import { hideSplash } from "../splash";
 import { startLogoPause } from "../logoPause";
 import { startLite } from "./lite";
+import { applyPalette } from "./palette";
 
 // A slower PC gets a lighter look, before anything draws.
 startLite();
+applyPalette();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
