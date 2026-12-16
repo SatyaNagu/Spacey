@@ -13,4 +13,4 @@ createRoot(document.getElementById("root")!).render(
 );
 
 // If the drives never arrive, the opening screen still steps aside so the app can say what went wrong.
-window.setTimeout(hideSplash, 8000);
+window.setTimeout(hideSplash, 7000);
