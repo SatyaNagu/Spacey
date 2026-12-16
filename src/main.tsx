@@ -5,7 +5,7 @@ import "@fontsource-variable/unbounded";
 import "./styles.css";
 import App from "./App";
 import { hideSplash } from "./splash";
-import { startLogoClock } from "./logoClock";
+import { startLogoPause } from "./logoPause";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -16,5 +16,5 @@ createRoot(document.getElementById("root")!).render(
 // If the drives never arrive, the opening screen still steps aside so the app can say what went wrong.
 window.setTimeout(hideSplash, 7000);
 
-// The logo keeps its own pace: 30 steps a second, and none while the window is minimised.
-startLogoClock();
+// The logo rests while the window is minimised.
+startLogoPause();

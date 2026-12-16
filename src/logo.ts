@@ -57,7 +57,7 @@ const tileFrame = `<rect x="1.5" y="1.5" width="253" height="253" rx="56.5" fill
 // Moving a shape inside an SVG makes the browser paint the whole picture again on every frame,
 // blur included. Moving a whole layer does not: the graphics card slides and fades layers that were
 // painted once, so the logo can loop all day for next to no work, on any Windows PC. In the app,
-// logoClock.ts also sets the pace, 30 steps a second, and stops it while the window is away.
+// logoPause.ts also pauses it while the window is minimised.
 // ---------------------------------------------------------------------------------------------
 
 const pct = (units: number) => `${((units / 256) * 100).toFixed(3)}%`;
@@ -80,6 +80,8 @@ export const LOGO_LAYER_CSS = [
   ...CHEVRONS.map((c) => dropKeyframes(c.n, c.drop)),
   `@keyframes sl-land{0%,30%,46%,70%,100%{transform:none}36%{transform:scaleX(1.12)}56%{transform:scaleX(1.08)}}`,
   `@keyframes sl-flash{0%,30%,70%,100%{transform:none;opacity:0}36%{transform:scaleX(1.12);opacity:1}46%{transform:none;opacity:.57}56%{transform:scaleX(1.08);opacity:1}}`,
+  // While the window is minimised or hidden, the logo waits: no frames are drawn at all.
+  `html.sl-hold .sl-l{animation-play-state:paused}`,
   `.sl-still .sl-l{animation:none}`,
   `@media (prefers-reduced-motion:reduce){.sl-l{animation:none}}`,
 ].join("\n");
