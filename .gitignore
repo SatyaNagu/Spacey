@@ -9,4 +9,8 @@ src-tauri/gen
 # Built installers
 installer
 
+# Logo GIFs and the zip are made from the SVGs by npm run logos
+logos/**/*.gif
+logos/*.zip
+
 # Tool folders
