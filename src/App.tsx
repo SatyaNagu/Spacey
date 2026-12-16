@@ -4,6 +4,8 @@ import { Core, type Layer } from "./components/Core";
 import { Strip } from "./components/Strip";
 import { ReportView } from "./components/Report";
 import { DriveSwitch } from "./components/DriveSwitch";
+import { Logo } from "./components/Logo";
+import { hideSplash } from "./splash";
 import type { Drive, DupSet, Group, Item, ItemReport, Progress, Report, ScanResult } from "./types";
 import { parsePicks } from "./pick";
 
@@ -68,6 +70,8 @@ export default function App() {
       setApi(a);
       const list = await a.drives();
       setDrives(list);
+      // The drives are known: the screen has something real to show, so the opening animation can go.
+      hideSplash();
       const system = list.find((d) => d.system) ?? list[0];
       if (system) {
         setRoot(system.root);
@@ -302,7 +306,7 @@ export default function App() {
     <div className="app" style={{ ["--air" as string]: airColour(total ? afterFree / total : 0.3) }}>
       <section className="stage">
         <header className="brand">
-          <img src="/spacey.svg" alt="" className="logo" />
+          <Logo size={30} />
           <span className="wordmark">spacey</span>
           <DriveSwitch drives={drives} root={root} free={free} scannedAt={scannedAt} busy={phase === "scanning" || phase === "sorting" || phase === "cleaning"} onChoose={chooseDrive} />
         </header>
