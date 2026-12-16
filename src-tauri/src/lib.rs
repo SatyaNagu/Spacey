@@ -174,10 +174,16 @@ pub fn dev_dump(args: &[String]) -> i32 {
     let mut report = None;
     // `--dump <scratch> <out> <user> clean` also cleans everything it found in the made-up drive.
     if args.get(2).is_some() && args.get(3).map(|s| s.as_str()) == Some("clean") {
-        let ids: Vec<String> = session.items.iter().map(|i| i.id.clone()).collect();
-        let copy_ids: Vec<String> = session.dupes.iter().map(|d| d.id.clone()).collect();
+        // Only plain deletes, and only inside the made-up drive. Copies would go to the real Recycle Bin, so they stay.
+        let inside = root.to_lowercase();
+        let ids: Vec<String> = session
+            .items
+            .iter()
+            .filter(|i| i.action == engine::types::Action::Delete && i.targets.iter().all(|t| t.path.to_lowercase().starts_with(&inside)))
+            .map(|i| i.id.clone())
+            .collect();
         let none = |_p: Progress, _r: &ItemReport| {};
-        report = Some(engine::clean(&mut session, &ids, &copy_ids, &none));
+        report = Some(engine::clean(&mut session, &ids, &[], &none));
     }
     let body = serde_json::json!({ "result": result, "dupes": dupes, "report": report });
     match std::fs::write(out, serde_json::to_vec_pretty(&body).unwrap_or_default()) {

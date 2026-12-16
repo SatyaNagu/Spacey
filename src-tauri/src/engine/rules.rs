@@ -428,7 +428,12 @@ impl Ctx<'_> {
     }
 
     fn recycle_bin(&self, out: &mut Out) {
-        let size = super::win::recycle_bin_size(&self.places.root.to_string_lossy());
+        // Only a real drive ("C:\") has a Recycle Bin of its own; a test folder must never reach the real one.
+        let root = self.places.root.to_string_lossy();
+        if root.len() != 3 {
+            return;
+        }
+        let size = super::win::recycle_bin_size(&root);
         if size >= MB {
             let path = format!("{}$Recycle.Bin", self.places.root.to_string_lossy());
             let t = Target { path, size, contents_only: true, keep_prefix: None };
