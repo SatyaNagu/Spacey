@@ -227,9 +227,9 @@ impl Cleaner<'_> {
             let bytes = denied.iter().map(|f| f.bytes).sum();
             let paths = denied.iter().take(5).map(|f| f.path.clone()).collect();
             let (kind, text) = if self.elevated {
-                ("other", "Windows refused, even for an administrator. Something may be using it.".to_string())
+                ("other", "Windows wouldn't allow it, even with admin permission. Another app may be using it.".to_string())
             } else {
-                ("admin", "Windows lets only an administrator remove these.".to_string())
+                ("admin", "Windows needs admin permission to remove these.".to_string())
             };
             reasons.push(Reason { kind: kind.into(), text, apps: vec![], paths, bytes });
         }
@@ -238,7 +238,7 @@ impl Cleaner<'_> {
             let apps = win::who_holds(&files);
             let bytes = busy.iter().map(|f| f.bytes).sum();
             let text = match apps.len() {
-                0 => "Another app has these files open.".to_string(),
+                0 => "Another app has these files open. Close other apps and try again.".to_string(),
                 1 => format!("{} has these files open. Close it and try again.", apps[0]),
                 _ => format!("{} have these files open. Close them and try again.", apps.join(", ")),
             };
@@ -328,7 +328,7 @@ impl Cleaner<'_> {
         let before = fs::metadata(&disk).map(|m| m.len()).unwrap_or(item.size);
         if self.finishing {
             if process_running(&["docker desktop.exe", "com.docker.backend.exe"]) {
-                let r = self.reason("docker", "Close Docker Desktop, then finish as administrator again to shrink its disk.".into(), before);
+                let r = self.reason("docker", "Close Docker Desktop, then press Finish again to shrink Docker's file.".into(), before);
                 return report(item, before, vec![r]);
             }
             run_tool("wsl", &["--terminate", "docker-desktop"]);
@@ -338,9 +338,9 @@ impl Cleaner<'_> {
             let after = fs::metadata(&disk).map(|m| m.len()).unwrap_or(before);
             let mut reasons = vec![];
             if !ok {
-                reasons.push(self.reason("other", format!("diskpart could not shrink the disk: {}", out.lines().last().unwrap_or_default()), after));
+                reasons.push(self.reason("other", format!("Couldn't shrink Docker's file: {}", out.lines().last().unwrap_or_default()), after));
             } else if after > 0 {
-                reasons.push(self.reason("kept", "What is left is Docker's own system and your volumes.".into(), after));
+                reasons.push(self.reason("kept", "What's left is Docker itself and your saved data.".into(), after));
             }
             return report(item, after, reasons);
         }
@@ -363,7 +363,7 @@ impl Cleaner<'_> {
         run_tool("wsl", &["-d", "docker-desktop", "-u", "root", "--", "fstrim", "-a"]);
         let after = fs::metadata(&disk).map(|m| m.len()).unwrap_or(before);
         let text = format!(
-            "Freed {} inside Docker. The disk file only shrinks when you finish as administrator, with Docker Desktop closed.",
+            "Freed {} inside Docker. To give the space back to Windows, close Docker Desktop and press Finish (needs admin permission).",
             gb(freed_inside)
         );
         let kind = if self.elevated { "docker" } else { "admin" };
@@ -372,7 +372,7 @@ impl Cleaner<'_> {
 
     fn hibernate(&self, item: &Item) -> ItemReport {
         if !self.elevated {
-            let r = self.reason("admin", "Turning off hibernation needs an administrator.".into(), item.size);
+            let r = self.reason("admin", "Turning off hibernation needs admin permission.".into(), item.size);
             return report(item, item.size, vec![r]);
         }
         let (ok, out) = run_tool("powercfg", &["/hibernate", "off"]);

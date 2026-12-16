@@ -108,7 +108,7 @@ async fn clean(app: AppHandle, state: St<'_>, ids: Vec<String>, copy_ids: Vec<St
 async fn finish_as_admin(state: St<'_>) -> Result<Report, String> {
     let shared = state.inner().clone();
     tauri::async_runtime::spawn_blocking(move || {
-        let job = shared.job.lock().unwrap().clone().ok_or("Nothing is waiting for an administrator.")?;
+        let job = shared.job.lock().unwrap().clone().ok_or("Nothing needs admin permission right now.")?;
         let results = engine::elevate::run_elevated(&job)?;
         let mut guard = shared.session.lock().unwrap();
         let s = guard.as_mut().ok_or("Scan a drive first.")?;

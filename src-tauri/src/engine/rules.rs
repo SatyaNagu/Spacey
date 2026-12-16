@@ -26,39 +26,39 @@ const DAY: i64 = 86_400;
 const MB: u64 = 1024 * 1024;
 
 // Tier 1
-const G_GPU: &str = "GPU shader caches";
-const G_PKG: &str = "Package caches";
-const G_LAUNCH: &str = "Game launcher downloads";
-const G_DRIVER: &str = "Driver installer leftovers";
-const G_OLDVER: &str = "Old app versions";
-const G_APPCACHE: &str = "App caches";
-const G_TEMP: &str = "Temp files and crash dumps";
-const G_LEFT: &str = "Leftovers of uninstalled apps";
-const G_UPD: &str = "Old updater downloads";
+const G_GPU: &str = "Graphics card caches";
+const G_PKG: &str = "Coding tool downloads";
+const G_LAUNCH: &str = "Game store downloads";
+const G_DRIVER: &str = "Old driver installers";
+const G_OLDVER: &str = "Old versions of apps";
+const G_APPCACHE: &str = "Apps' temporary files";
+const G_TEMP: &str = "Temporary files and crash reports";
+const G_LEFT: &str = "Leftovers from removed apps";
+const G_UPD: &str = "Old update downloads";
 const G_BIN: &str = "Recycle Bin";
-const G_WINUPD: &str = "Windows update leftovers";
+const G_WINUPD: &str = "Old Windows update files";
 // Tier 2
-const G_SHADER: &str = "Shader caches of games and tools";
-const G_DEV: &str = "Developer caches";
-const G_BUILD: &str = "Build folders";
-const G_MODELS: &str = "AI models you haven't used lately";
-const G_VS: &str = "Visual Studio package cache";
-const G_BROWSER: &str = "Browser caches";
-const G_SPARE: &str = "Spare installer copies";
-const G_DATA: &str = "Leftovers that may hold your data";
-const G_WINOLD: &str = "Previous Windows version";
+const G_SHADER: &str = "Graphics caches of games and apps";
+const G_DEV: &str = "Coding libraries";
+const G_BUILD: &str = "Coding build files";
+const G_MODELS: &str = "AI models you haven't used in a while";
+const G_VS: &str = "Visual Studio setup files";
+const G_BROWSER: &str = "Browser temporary files";
+const G_SPARE: &str = "Extra installer copies";
+const G_DATA: &str = "Leftovers that may have your saves";
+const G_WINOLD: &str = "Your old Windows";
 // Tier 3
-const G_DOCKER: &str = "Docker images and containers";
-const G_WSL: &str = "Linux distros (WSL)";
+const G_DOCKER: &str = "Docker (a coding tool)";
+const G_WSL: &str = "Linux on Windows (WSL)";
 const G_MODELS_USE: &str = "AI models you use";
-const G_KITS: &str = "Developer kits";
-const G_INSTALLERS: &str = "Installers in Downloads";
+const G_KITS: &str = "Coding kits (SDKs)";
+const G_INSTALLERS: &str = "Setup files in Downloads";
 const G_BIGOLD: &str = "Big old files in Downloads";
 const G_HIBER: &str = "Hibernation file";
-const G_UNLINKED: &str = "Not linked to any installed app";
+const G_UNLINKED: &str = "Folders no app seems to use";
 const G_SCRATCH: &str = "Old AI chat work folders";
 
-const LEFT_NOTE: &str = "Uninstalled. What it left behind can go.";
+const LEFT_NOTE: &str = "This app was removed. These are files it left behind.";
 
 /// A rule written down ahead of time. `paths` use the places in `Places::expand`.
 /// A path starting with `+` means "what is inside"; with `_` it also keeps names starting with "_".
@@ -92,39 +92,39 @@ const fn left(title: &'static str, paths: &'static [&'static str], unless: &'sta
     Known { tier: 1, group: G_LEFT, title, note: LEFT_NOTE, paths, unless, data: false }
 }
 
-const GPU_NOTE: &str = "Rebuilt automatically. Games may stutter for a moment the first time.";
+const GPU_NOTE: &str = "Saved by your graphics card to load games faster. They rebuild on their own; a game may stutter once.";
 
 static KNOWN: &[Known] = &[
     // ---------- Tier 1: caches that rebuild themselves ----------
-    k(1, G_GPU, "NVIDIA DirectX cache", GPU_NOTE, &[r"+{L}\NVIDIA\DXCache", r"+{LL}\NVIDIA\DXCache"], &[]),
-    k(1, G_GPU, "NVIDIA OpenGL cache", GPU_NOTE, &[r"+{L}\NVIDIA\GLCache", r"+{LL}\NVIDIA\GLCache"], &[]),
-    k(1, G_GPU, "Windows DirectX cache", GPU_NOTE, &[r"+{L}\D3DSCache"], &[]),
-    k(1, G_GPU, "AMD shader caches", GPU_NOTE, &[r"+{L}\AMD\DxCache", r"+{L}\AMD\DxcCache", r"+{L}\AMD\VkCache", r"+{L}\AMD\GLCache"], &[]),
-    k(1, G_GPU, "Intel shader cache", GPU_NOTE, &[r"+{LL}\Intel\ShaderCache", r"+{L}\Intel\ShaderCache"], &[]),
-    k(1, G_PKG, "npm cache", "Packages download again when a project needs them.", &[r"+{L}\npm-cache"], &[]),
-    k(1, G_PKG, "pip cache", "Python packages download again when needed.", &[r"+{L}\pip\cache", r"+{L}\pip\Cache"], &[]),
-    k(1, G_PKG, "NuGet download cache", "Downloads again when a .NET project builds.", &[r"+{L}\NuGet\v3-cache", r"+{L}\NuGet\plugins-cache"], &[]),
-    k(1, G_PKG, "Electron downloads", "Downloaded again by the next Electron build.", &[r"+{L}\electron\Cache", r"+{L}\electron-builder\Cache"], &[]),
-    k(1, G_PKG, "Yarn cache", "Packages download again when needed.", &[r"+{L}\Yarn\Cache", r"+{L}\Yarn\Berry\cache"], &[]),
-    k(1, G_PKG, "uv cache", "Python packages download again when needed.", &[r"+{L}\uv\cache"], &[]),
-    k(1, G_PKG, "Go build cache", "Rebuilt by the next Go build.", &[r"+{L}\go-build"], &[]),
-    k(1, G_LAUNCH, "Epic / Fab asset downloads", "Marketplace packs, downloaded again if you add them to a project.", &[r"+{PD}\Epic\EpicGamesLauncher\VaultCache"], &[]),
-    k(1, G_LAUNCH, "Epic launcher web cache", "The launcher's own browser cache.", &[r"+{L}\EpicGamesLauncher\Saved\webcache*"], &[]),
-    k(1, G_DRIVER, "NVIDIA driver downloads", "Packages for drivers that are already installed.", &[r"+{PD}\NVIDIA Corporation\NVIDIA app\UpdateFramework\ota-artifacts", r"+{PD}\NVIDIA Corporation\Downloader"], &[]),
-    k(1, G_DRIVER, "GeForce NOW installer files", "Left from installing GeForce NOW.", &[r"+{L}\NVIDIA Corporation\GeforceNowInstallerFiles"], &[]),
-    k(1, G_DRIVER, "AMD installer files", "Left from installing AMD drivers.", &[r"{ROOT}\AMD"], &[]),
-    k(1, G_OLDVER, "Docker Desktop backup", "A copy of the previous Docker version kept after an update.", &[r"{L}\Programs\DockerDesktop.backup"], &[]),
-    k(1, G_APPCACHE, "VS Code caches", "Rebuilt by VS Code.", &[r"+{R}\Code\Cache", r"+{R}\Code\CachedData", r"+{R}\Code\CachedExtensionVSIXs", r"+{R}\Code\logs"], &[]),
-    k(1, G_APPCACHE, "Discord cache", "Rebuilt by Discord.", &[r"+{R}\discord\Cache", r"+{R}\discord\Code Cache"], &[]),
-    k(1, G_APPCACHE, "Steam web cache", "Rebuilt by Steam.", &[r"+{L}\Steam\htmlcache"], &[]),
-    k(1, G_APPCACHE, "CapCut cache", "Rebuilt by CapCut.", &[r"+{L}\CapCut\User Data\Cache"], &[]),
-    k(1, G_APPCACHE, "Spotify cache", "Songs stream again as you play them. Downloads stay.", &[r"+{L}\Packages\SpotifyAB.SpotifyMusic_*\LocalCache\Spotify\Data", r"+{L}\Spotify\Data"], &[]),
-    k(1, G_APPCACHE, "Slack cache", "Rebuilt by Slack.", &[r"+{R}\Slack\Cache", r"+{R}\Slack\Code Cache"], &[]),
-    k(1, G_APPCACHE, "Teams cache", "Rebuilt by Teams.", &[r"+{R}\Microsoft\Teams\Cache", r"+{R}\Microsoft\Teams\Service Worker\CacheStorage"], &[]),
-    k(1, G_TEMP, "Your Temp folder", "Files apps are using right now are skipped.", &[r"+{L}\Temp"], &[]),
-    k(1, G_TEMP, "Crash dumps", "Saved when apps crashed. Only useful to their developers.", &[r"+{L}\CrashDumps", r"+{L}\Microsoft\Windows\WER", r"+{PD}\Microsoft\Windows\WER", r"{WIN}\MEMORY.DMP", r"+{WIN}\Minidump", r"+{WIN}\LiveKernelReports"], &[]),
-    k(1, G_TEMP, "Other temp folders", "Scratch space that apps forgot to tidy.", &[r"+{LL}\Temp", r"+{L}\SquirrelTemp", r"+{L}\CrashRpt", r"+{ROOT}\tmp", r"+{PD}\temp", r"{ROOT}\DumpStack.log", r"+{WIN}\Temp"], &[]),
-    k(1, G_WINUPD, "Windows Update downloads", "Updates that are already installed.", &[r"+{WIN}\SoftwareDistribution\Download"], &[]),
+    k(1, G_GPU, "NVIDIA graphics cache", GPU_NOTE, &[r"+{L}\NVIDIA\DXCache", r"+{LL}\NVIDIA\DXCache"], &[]),
+    k(1, G_GPU, "NVIDIA OpenGL graphics cache", GPU_NOTE, &[r"+{L}\NVIDIA\GLCache", r"+{LL}\NVIDIA\GLCache"], &[]),
+    k(1, G_GPU, "Windows graphics cache", GPU_NOTE, &[r"+{L}\D3DSCache"], &[]),
+    k(1, G_GPU, "AMD graphics cache", GPU_NOTE, &[r"+{L}\AMD\DxCache", r"+{L}\AMD\DxcCache", r"+{L}\AMD\VkCache", r"+{L}\AMD\GLCache"], &[]),
+    k(1, G_GPU, "Intel graphics cache", GPU_NOTE, &[r"+{LL}\Intel\ShaderCache", r"+{L}\Intel\ShaderCache"], &[]),
+    k(1, G_PKG, "npm downloads", "Saved downloads from the npm coding tool. They download again when needed.", &[r"+{L}\npm-cache"], &[]),
+    k(1, G_PKG, "pip downloads", "Saved downloads from Python's pip tool. They download again when needed.", &[r"+{L}\pip\cache", r"+{L}\pip\Cache"], &[]),
+    k(1, G_PKG, "NuGet downloads", "Saved downloads from .NET coding tools. They download again when needed.", &[r"+{L}\NuGet\v3-cache", r"+{L}\NuGet\plugins-cache"], &[]),
+    k(1, G_PKG, "Electron downloads", "Saved downloads from Electron app builds. They download again when needed.", &[r"+{L}\electron\Cache", r"+{L}\electron-builder\Cache"], &[]),
+    k(1, G_PKG, "Yarn downloads", "Saved downloads from the Yarn coding tool. They download again when needed.", &[r"+{L}\Yarn\Cache", r"+{L}\Yarn\Berry\cache"], &[]),
+    k(1, G_PKG, "uv downloads", "Saved downloads from Python's uv tool. They download again when needed.", &[r"+{L}\uv\cache"], &[]),
+    k(1, G_PKG, "Go build files", "Saved by the Go coding tool. Made again on the next build.", &[r"+{L}\go-build"], &[]),
+    k(1, G_LAUNCH, "Epic and Fab store downloads", "Store packs you downloaded before. They download again if you use them.", &[r"+{PD}\Epic\EpicGamesLauncher\VaultCache"], &[]),
+    k(1, G_LAUNCH, "Epic launcher web files", "Web pages the Epic launcher saved. It saves them again.", &[r"+{L}\EpicGamesLauncher\Saved\webcache*"], &[]),
+    k(1, G_DRIVER, "NVIDIA driver downloads", "Installers for graphics drivers you already installed.", &[r"+{PD}\NVIDIA Corporation\NVIDIA app\UpdateFramework\ota-artifacts", r"+{PD}\NVIDIA Corporation\Downloader"], &[]),
+    k(1, G_DRIVER, "GeForce NOW installer files", "Left over from installing GeForce NOW.", &[r"+{L}\NVIDIA Corporation\GeforceNowInstallerFiles"], &[]),
+    k(1, G_DRIVER, "AMD installer files", "Left over from installing AMD drivers.", &[r"{ROOT}\AMD"], &[]),
+    k(1, G_OLDVER, "Docker Desktop backup", "A copy of the old Docker version, kept after an update.", &[r"{L}\Programs\DockerDesktop.backup"], &[]),
+    k(1, G_APPCACHE, "VS Code temporary files", "VS Code makes these again when needed.", &[r"+{R}\Code\Cache", r"+{R}\Code\CachedData", r"+{R}\Code\CachedExtensionVSIXs", r"+{R}\Code\logs"], &[]),
+    k(1, G_APPCACHE, "Discord temporary files", "Discord makes these again when needed.", &[r"+{R}\discord\Cache", r"+{R}\discord\Code Cache"], &[]),
+    k(1, G_APPCACHE, "Steam web files", "Steam makes these again when needed.", &[r"+{L}\Steam\htmlcache"], &[]),
+    k(1, G_APPCACHE, "CapCut temporary files", "CapCut makes these again when needed.", &[r"+{L}\CapCut\User Data\Cache"], &[]),
+    k(1, G_APPCACHE, "Spotify streaming files", "Songs you streamed before. They stream again when you play them. Your downloads stay.", &[r"+{L}\Packages\SpotifyAB.SpotifyMusic_*\LocalCache\Spotify\Data", r"+{L}\Spotify\Data"], &[]),
+    k(1, G_APPCACHE, "Slack temporary files", "Slack makes these again when needed.", &[r"+{R}\Slack\Cache", r"+{R}\Slack\Code Cache"], &[]),
+    k(1, G_APPCACHE, "Teams temporary files", "Teams makes these again when needed.", &[r"+{R}\Microsoft\Teams\Cache", r"+{R}\Microsoft\Teams\Service Worker\CacheStorage"], &[]),
+    k(1, G_TEMP, "Your Temp folder", "Windows' temporary files. Anything an app is using right now is skipped.", &[r"+{L}\Temp"], &[]),
+    k(1, G_TEMP, "Crash reports", "Saved when apps crashed. Only the app makers would use them.", &[r"+{L}\CrashDumps", r"+{L}\Microsoft\Windows\WER", r"+{PD}\Microsoft\Windows\WER", r"{WIN}\MEMORY.DMP", r"+{WIN}\Minidump", r"+{WIN}\LiveKernelReports"], &[]),
+    k(1, G_TEMP, "Other temporary folders", "Temporary files that apps forgot to tidy up.", &[r"+{LL}\Temp", r"+{L}\SquirrelTemp", r"+{L}\CrashRpt", r"+{ROOT}\tmp", r"+{PD}\temp", r"{ROOT}\DumpStack.log", r"+{WIN}\Temp"], &[]),
+    k(1, G_WINUPD, "Windows Update downloads", "Downloads for updates that are already installed.", &[r"+{WIN}\SoftwareDistribution\Download"], &[]),
     // ---------- Tier 1: leftovers of apps that are gone ----------
     left("Android Studio", &[r"{L}\Google\AndroidStudio*", r"{R}\Google\AndroidStudio*", r"{PF}\Android\Android Studio"], &["app:android studio", r"file:{PF}\Android\Android Studio\product-info.json", r"file:{L}\Programs\Android Studio\product-info.json"]),
     left("Antigravity", &[r"{U}\.antigravity", r"{U}\.antigravity-ide", r"{U}\.gemini\antigravity*", r"{R}\Antigravity", r"{R}\Antigravity IDE", r"{L}\Programs\Antigravity"], &["app:antigravity", r"file:{L}\Programs\Antigravity\Antigravity.exe"]),
@@ -163,7 +163,7 @@ static KNOWN: &[Known] = &[
     left("Ubisoft Connect", &[r"{PF86}\Ubisoft", r"{PD}\Ubisoft", r"{L}\Ubisoft Game Launcher"], &["app:ubisoft", r"file:{PF86}\Ubisoft\Ubisoft Game Launcher\UbisoftConnect.exe"]),
     left("PDF-XChange", &[r"{PD}\PDF-XChange", r"{PD}\Tracker Software"], &["app:pdfxchange"]),
     left("Parsec", &[r"{PD}\ParsecPersistent", r"{R}\Parsec"], &["app:parsec", r"file:{PF}\Parsec\parsecd.exe"]),
-    left("Hogwarts Legacy (shader cache)", &[r"{PD}\Hogwarts Legacy"], &["game:hogwarts"]),
+    left("Hogwarts Legacy (graphics cache)", &[r"{PD}\Hogwarts Legacy"], &["game:hogwarts"]),
     left("FragPunk", &[r"{L}\FragPunk"], &["game:fragpunk"]),
     left("ARC Raiders", &[r"{L}\PioneerGame"], &["game:arc raiders", "game:arcraiders"]),
     left("PUBG and its anti-cheat", &[r"{L}\TslGame", r"{PF}\Common Files\PUBG", r"{PF}\Common Files\Wellbia.com", r"{L}\WELLBIA"], &["game:pubg", "game:battlegrounds"]),
@@ -172,30 +172,30 @@ static KNOWN: &[Known] = &[
     left("Aim Lab", &[r"{LL}\Statespace"], &["game:aim lab", "game:aimlab"]),
     left("Marvel Rivals", &[r"{L}\MarvelRivals_Launcher", r"{R}\MarvelRivals_Launcher", r"{L}\Marvel"], &["game:marvel rivals", "game:marvelrivals"]),
     // ---------- Tier 2 ----------
-    k(2, G_DEV, "Gradle caches", "Downloaded again by the next Android or Java build.", &[r"+{U}\.gradle\caches", r"+{U}\.gradle\wrapper\dists"], &[]),
-    k(2, G_DEV, "NuGet packages", "Restored by the next .NET build.", &[r"+{U}\.nuget\packages"], &[]),
-    k(2, G_DEV, "Dart and Flutter packages", "Downloaded again by the next Flutter build.", &[r"+{L}\Pub\Cache", r"+{L}\.dartServer"], &[]),
-    k(2, G_DEV, "Playwright browsers", "Run `npx playwright install` to get them back.", &[r"{L}\ms-playwright", r"{L}\ms-playwright-go"], &[]),
-    k(2, G_DEV, "Maven repository", "Downloaded again by the next Maven build.", &[r"+{U}\.m2\repository"], &[]),
-    k(2, G_DEV, "Cargo download cache", "Downloaded again by the next Rust build.", &[r"+{U}\.cargo\registry\cache", r"+{U}\.cargo\registry\src"], &[]),
-    k(2, G_DEV, "Puppeteer browsers", "Downloaded again when a script needs them.", &[r"{U}\.cache\puppeteer"], &[]),
-    k(2, G_VS, "Visual Studio packages", "Downloaded again if you repair or change Visual Studio. Its install records stay.", &[r"_{PD}\Microsoft\VisualStudio\Packages"], &[]),
-    k(2, G_SPARE, "Discord machine installer", "Installs Discord for new Windows accounts. Discord stays installed.", &[r"{PD}\SquirrelMachineInstalls"], &[]),
-    k(2, G_WINOLD, "Windows.old", "Your previous Windows. After this you can't roll back.", &[r"{ROOT}\Windows.old"], &[]),
-    d("Neo4j databases", "Neo4j Desktop is gone, but your local databases live here.", &[r"{U}\.Neo4jDesktop2", r"{U}\.Neo4jDesktop"], &["app:neo4j", r"dirapp:{L}\Programs\neo4j-desktop"]),
-    d("MongoDB data", "The MongoDB server is gone; its database files remain.", &[r"{PF}\MongoDB"], &["app:mongodb server", r"file:{PF}\MongoDB\Server\*\bin\mongod.exe"]),
-    d("Minecraft worlds", "Minecraft isn't installed. Your worlds and saves are here.", &[r"{R}\.minecraft"], &["app:minecraft", "appx:microsoft.4297127d64ec6", r"file:{PF86}\Minecraft Launcher\MinecraftLauncher.exe"]),
-    d("Hogwarts Legacy saves", "The game isn't installed. Your saves are here.", &[r"{L}\Hogwarts Legacy"], &["game:hogwarts"]),
-    d("Palworld saves", "The game isn't installed. Your saves are here.", &[r"{L}\Pal"], &["game:palworld"]),
-    d("Sekiro saves", "The game isn't installed. Your saves are here.", &[r"{R}\Sekiro"], &["game:sekiro"]),
-    d("Insomniac games saves", "Spider-Man or Ratchet & Clank saves; the games aren't installed.", &[r"{R}\Insomniac Games"], &["game:spiderman", "game:ratchet"]),
-    d("Ghost of Tsushima saves", "The game isn't installed. Your saves are here.", &[r"{R}\Sucker Punch Productions"], &["game:ghostoftsushima", "game:ghost of tsushima"]),
-    d("Horizon saves", "Horizon games aren't installed. Your saves are here.", &[r"{R}\Guerrilla Games"], &["game:horizon"]),
+    k(2, G_DEV, "Gradle libraries", "Used to build Android and Java apps. They download again on the next build.", &[r"+{U}\.gradle\caches", r"+{U}\.gradle\wrapper\dists"], &[]),
+    k(2, G_DEV, "NuGet libraries", "Used to build .NET apps. They download again on the next build.", &[r"+{U}\.nuget\packages"], &[]),
+    k(2, G_DEV, "Dart and Flutter libraries", "Used to build Flutter apps. They download again on the next build.", &[r"+{L}\Pub\Cache", r"+{L}\.dartServer"], &[]),
+    k(2, G_DEV, "Playwright test browsers", "Browsers used to test websites. Run npx playwright install to get them back.", &[r"{L}\ms-playwright", r"{L}\ms-playwright-go"], &[]),
+    k(2, G_DEV, "Maven libraries", "Used to build Java apps. They download again on the next build.", &[r"+{U}\.m2\repository"], &[]),
+    k(2, G_DEV, "Cargo libraries", "Used to build Rust apps. They download again on the next build.", &[r"+{U}\.cargo\registry\cache", r"+{U}\.cargo\registry\src"], &[]),
+    k(2, G_DEV, "Puppeteer test browsers", "Browsers used by test scripts. They download again when needed.", &[r"{U}\.cache\puppeteer"], &[]),
+    k(2, G_VS, "Visual Studio setup files", "Setup files Visual Studio keeps. They download again if you repair or change it.", &[r"_{PD}\Microsoft\VisualStudio\Packages"], &[]),
+    k(2, G_SPARE, "Spare Discord installer", "Installs Discord for new Windows users. Discord itself stays.", &[r"{PD}\SquirrelMachineInstalls"], &[]),
+    k(2, G_WINOLD, "Windows.old", "Your previous version of Windows. After this you can't go back to it.", &[r"{ROOT}\Windows.old"], &[]),
+    d("Neo4j databases", "Neo4j was removed, but your databases may still be in here.", &[r"{U}\.Neo4jDesktop2", r"{U}\.Neo4jDesktop"], &["app:neo4j", r"dirapp:{L}\Programs\neo4j-desktop"]),
+    d("MongoDB data", "MongoDB was removed, but its database files are still here.", &[r"{PF}\MongoDB"], &["app:mongodb server", r"file:{PF}\MongoDB\Server\*\bin\mongod.exe"]),
+    d("Minecraft worlds", "Minecraft isn't installed, but your worlds and saves are here.", &[r"{R}\.minecraft"], &["app:minecraft", "appx:microsoft.4297127d64ec6", r"file:{PF86}\Minecraft Launcher\MinecraftLauncher.exe"]),
+    d("Hogwarts Legacy saves", "The game isn't installed, but your saves are here.", &[r"{L}\Hogwarts Legacy"], &["game:hogwarts"]),
+    d("Palworld saves", "The game isn't installed, but your saves are here.", &[r"{L}\Pal"], &["game:palworld"]),
+    d("Sekiro saves", "The game isn't installed, but your saves are here.", &[r"{R}\Sekiro"], &["game:sekiro"]),
+    d("Spider-Man and Ratchet saves", "These games aren't installed, but your saves are here.", &[r"{R}\Insomniac Games"], &["game:spiderman", "game:ratchet"]),
+    d("Ghost of Tsushima saves", "The game isn't installed, but your saves are here.", &[r"{R}\Sucker Punch Productions"], &["game:ghostoftsushima", "game:ghost of tsushima"]),
+    d("Horizon saves", "Horizon games aren't installed, but your saves are here.", &[r"{R}\Guerrilla Games"], &["game:horizon"]),
     // ---------- Tier 3 ----------
-    k(3, G_KITS, "Android SDK", "Only if you're done with Android work.", &[r"{L}\Android\Sdk"], &[]),
-    k(3, G_KITS, "Flutter SDK", "Only if you're done with Flutter work.", &[r"{ROOT}\flutter", r"{ROOT}\src\flutter"], &[]),
-    k(3, G_KITS, "Visual Studio Android tools", "Remove from the Visual Studio Installer if you don't build for Android.", &[r"{PF86}\Android"], &[]),
-    k(3, G_KITS, "SDKMAN", "Java toolkits installed with SDKMAN.", &[r"{U}\.sdkman"], &[]),
+    k(3, G_KITS, "Android SDK", "Tools for making Android apps. Only remove if you don't make them anymore.", &[r"{L}\Android\Sdk"], &[]),
+    k(3, G_KITS, "Flutter SDK", "Tools for making Flutter apps. Only remove if you don't make them anymore.", &[r"{ROOT}\flutter", r"{ROOT}\src\flutter"], &[]),
+    k(3, G_KITS, "Visual Studio Android tools", "Android tools added by Visual Studio. Only remove if you don't make Android apps.", &[r"{PF86}\Android"], &[]),
+    k(3, G_KITS, "SDKMAN", "Java coding tools installed with SDKMAN.", &[r"{U}\.sdkman"], &[]),
 ];
 
 /// Names that belong to Windows or are shared by many apps: never called a leftover.
@@ -367,7 +367,7 @@ impl Ctx<'_> {
             let name = app.file_name().to_string_lossy().to_string();
             let targets: Vec<Target> = versions.iter().flat_map(|(_, p)| self.targets(p)).collect();
             let title = format!("Old versions of {name}");
-            self.push(out, 1, G_OLDVER, &title, "The newest version stays; these are the ones it replaced.", targets, false, Action::Delete, None);
+            self.push(out, 1, G_OLDVER, &title, "You keep the newest version. These are older ones it replaced.", targets, false, Action::Delete, None);
         }
         // CapCut keeps each version under Apps\<version>.
         if let Some(apps) = self.places.expand(r"{L}\CapCut\Apps") {
@@ -383,7 +383,7 @@ impl Ctx<'_> {
                 versions.sort();
                 versions.pop();
                 let targets = versions.iter().flat_map(|(_, p)| self.targets(p)).collect();
-                self.push(out, 1, G_OLDVER, "Old versions of CapCut", "The newest version stays; these are the ones it replaced.", targets, false, Action::Delete, None);
+                self.push(out, 1, G_OLDVER, "Old versions of CapCut", "You keep the newest version. These are older ones it replaced.", targets, false, Action::Delete, None);
             }
         }
         // Copies of Squirrel installers kept for new Windows accounts: ProgramData\<user>\<app>.
@@ -391,9 +391,9 @@ impl Ctx<'_> {
             for e in fs::read_dir(&mine).into_iter().flatten().flatten() {
                 if e.path().join("Update.exe").exists() || e.path().join("packages").exists() {
                     let name = e.file_name().to_string_lossy().to_string();
-                    let title = format!("{name} machine installer");
+                    let title = format!("Spare {name} installer");
                     let targets = self.targets(&e.path().to_string_lossy());
-                    self.push(out, 2, G_SPARE, &title, "An old copy that installs it for new Windows accounts. The app stays installed.", targets, false, Action::Delete, None);
+                    self.push(out, 2, G_SPARE, &title, "A spare installer for new Windows users. The app itself stays.", targets, false, Action::Delete, None);
                 }
             }
         }
@@ -405,9 +405,9 @@ impl Ctx<'_> {
         for e in fs::read_dir(local).into_iter().flatten().flatten() {
             let name = e.file_name().to_string_lossy().to_string();
             if let Some(app) = name.strip_suffix("-updater") {
-                let title = format!("{app} updater download");
+                let title = format!("{app} update download");
                 let targets = self.targets(&e.path().to_string_lossy());
-                self.push(out, 1, G_UPD, &title, "The installer it downloaded last time. Downloads again if needed.", targets, false, Action::Delete, None);
+                self.push(out, 1, G_UPD, &title, "An installer it downloaded for an update. It downloads again if needed.", targets, false, Action::Delete, None);
             }
         }
     }
@@ -423,7 +423,7 @@ impl Ctx<'_> {
             let name = dir.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
             let title = format!("{name} leftovers");
             let targets = self.targets(&dir.to_string_lossy());
-            self.push(out, 1, G_LEFT, &title, "Python was removed from here; no interpreter is left.", targets, false, Action::Delete, None);
+            self.push(out, 1, G_LEFT, &title, "Leftover Python files. Python itself isn't here anymore.", targets, false, Action::Delete, None);
         }
     }
 
@@ -473,8 +473,8 @@ impl Ctx<'_> {
             for sub in SHARED {
                 targets.extend(self.targets(&format!("+{base}\\{sub}")));
             }
-            let title = format!("{name} caches");
-            self.push(out, 2, G_BROWSER, &title, "Sites load a little slower the first time. You stay signed in.", targets, false, Action::Delete, None);
+            let title = format!("{name} temporary files");
+            self.push(out, 2, G_BROWSER, &title, "Saved copies of websites. Sites may load a little slower once. You stay signed in.", targets, false, Action::Delete, None);
         }
     }
 
@@ -498,16 +498,16 @@ impl Ctx<'_> {
             let real = real_case(&path);
             let name = Path::new(&real).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
             let parent = Path::new(&real).parent().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-            let title = if name == "target" { format!("{parent} (Rust build)") } else { format!("{name} (Rust build)") };
+            let title = if name == "target" { format!("{parent} build files (Rust)") } else { format!("{name} build files (Rust)") };
             let targets = self.targets(&real);
-            self.push(out, 2, G_BUILD, &title, "Build output. The next build starts from scratch and takes longer.", targets, false, Action::Delete, None);
+            self.push(out, 2, G_BUILD, &title, "Files made when your code was built. The next build will take longer.", targets, false, Action::Delete, None);
         }
         for path in node {
             let real = real_case(&path);
             let project = Path::new(&real).parent().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-            let title = format!("{project} packages (node_modules)");
+            let title = format!("{project} code packages (node_modules)");
             let targets = self.targets(&real);
-            self.push(out, 2, G_BUILD, &title, "Untouched for a month. `npm install` brings them back.", targets, false, Action::Delete, None);
+            self.push(out, 2, G_BUILD, &title, "From a project you haven't touched in a month. Running npm install brings them back.", targets, false, Action::Delete, None);
         }
     }
 
@@ -537,16 +537,16 @@ impl Ctx<'_> {
             let app_real = real_case(&real[..real.to_lowercase().find(&format!("\\{app}")).map(|i| i + app.len() + 1).unwrap_or(real.len())]);
             let label = Path::new(&app_real).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or(app);
             let leaf = Path::new(&real).file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
-            let title = format!("{label} {leaf} cache");
+            let title = format!("{label} graphics cache ({leaf})");
             let targets = self.targets(&format!("+{real}"));
-            self.push(out, 2, G_SHADER, &title, "Rebuilt the next time it runs; the first launch is slower.", targets, false, Action::Delete, None);
+            self.push(out, 2, G_SHADER, &title, "Saved so it starts faster. It's made again next time, so the first start is slower.", targets, false, Action::Delete, None);
         }
     }
 
     fn model_caches(&self, out: &mut Out) {
         const MODELS: &[(&str, &str)] = &[
             (r"{U}\.cache\huggingface", "Hugging Face models"),
-            (r"{U}\.cache\whisper", "Whisper models"),
+            (r"{U}\.cache\whisper", "Whisper speech models"),
             (r"{U}\.cache\torch", "PyTorch models"),
             (r"{U}\.ollama\models", "Ollama models"),
             (r"{U}\.lmstudio\models", "LM Studio models"),
@@ -559,10 +559,10 @@ impl Ctx<'_> {
                 let title = if label.starts_with("app's") { format!("{owner} models") } else { label.to_string() };
                 let idle_days = (self.now - newest) / DAY;
                 if idle_days > 60 {
-                    let note = format!("Not used for {} months. Downloaded again if needed.", idle_days / 30);
+                    let note = format!("Not used in {} months. They download again if needed.", idle_days / 30);
                     self.push(out, 2, G_MODELS, &title, &note, vec![t], false, Action::Delete, None);
                 } else {
-                    self.push(out, 3, G_MODELS_USE, &title, "Used recently. Downloaded again if deleted, which can take a while.", vec![t], false, Action::Delete, None);
+                    self.push(out, 3, G_MODELS_USE, &title, "You used these recently. If removed, they download again, which can take a while.", vec![t], false, Action::Delete, None);
                 }
             }
         }
@@ -572,7 +572,7 @@ impl Ctx<'_> {
         for pattern in [r"{L}\Docker\wsl\disk\docker_data.vhdx", r"{L}\Docker\wsl\data\ext4.vhdx"] {
             for t in self.targets(pattern) {
                 let arg = Some(t.path.clone());
-                self.push(out, 3, G_DOCKER, "Docker images and containers", "Removes unused images, containers and build cache. Volumes stay.", vec![t], false, Action::DockerPrune, arg);
+                self.push(out, 3, G_DOCKER, "Unused Docker images", "Removes Docker images and containers you aren't using. Your saved data (volumes) stays.", vec![t], false, Action::DockerPrune, arg);
             }
         }
         for d in &self.inv.distros {
@@ -584,8 +584,8 @@ impl Ctx<'_> {
                 continue;
             }
             let t = self.targets(&disk);
-            let title = format!("{} (Linux distro)", d.name);
-            let note = format!("Deletes the Linux distro “{}” and everything inside it.", d.name);
+            let title = format!("{} (Linux system)", d.name);
+            let note = format!("Deletes the Linux system “{}” and everything in it.", d.name);
             self.push(out, 3, G_WSL, &title, &note, t, false, Action::WslUnregister, Some(d.name.clone()));
         }
     }
@@ -595,7 +595,7 @@ impl Ctx<'_> {
         if let Ok(md) = fs::metadata(&path) {
             if md.len() > 0 && self.places.windows.is_some() {
                 let t = Target { path, size: md.len(), contents_only: false, keep_prefix: None };
-                self.push(out, 3, G_HIBER, "hiberfil.sys", "Turns off hibernation, and with it Fast Startup.", vec![t], false, Action::HibernateOff, None);
+                self.push(out, 3, G_HIBER, "Hibernation file (hiberfil.sys)", "Turns off hibernation and Fast Startup to free this space.", vec![t], false, Action::HibernateOff, None);
             }
         }
     }
@@ -616,7 +616,7 @@ impl Ctx<'_> {
                     } else if is_installer(&p) && md.len() >= 10 * MB {
                         let name = e.file_name().to_string_lossy().to_string();
                         let t = self.targets(&p.to_string_lossy());
-                        self.push(out, 3, G_INSTALLERS, &name, "An installer. Download it again if you ever need it.", t, false, Action::Delete, None);
+                        self.push(out, 3, G_INSTALLERS, &name, "A setup file. You can download it again if you need it.", t, false, Action::Delete, None);
                     }
                 }
             }
@@ -633,7 +633,7 @@ impl Ctx<'_> {
             let Some(stat) = self.idx.stat(&p.to_string_lossy()) else { continue };
             if stat.size >= 500 * MB && stat.newest > 0 && self.now - stat.newest > 180 * DAY {
                 let name = e.file_name().to_string_lossy().to_string();
-                let note = format!("Unchanged for {} months.", (self.now - stat.newest) / DAY / 30);
+                let note = format!("Not changed in {} months.", (self.now - stat.newest) / DAY / 30);
                 let t = self.targets(&p.to_string_lossy());
                 self.push(out, 3, G_BIGOLD, &name, &note, t, false, Action::Delete, None);
             }
@@ -650,7 +650,7 @@ impl Ctx<'_> {
             })
             .flatten()
             .collect();
-        self.push(out, 3, G_SCRATCH, "Old scratch workspaces", "Work folders from AI chat apps older than a week.", old, false, Action::Delete, None);
+        self.push(out, 3, G_SCRATCH, "Old work folders", "Work folders from AI chat apps older than a week.", old, false, Action::Delete, None);
     }
 
     /// Folders in the usual app places whose names nothing on this PC uses.
@@ -680,7 +680,7 @@ impl Ctx<'_> {
                     continue;
                 }
                 let when = super::fmt_month(stat.newest);
-                let note = format!("Nothing installed on this PC uses this name. Last changed {when}.");
+                let note = format!("No app on this PC uses this name. Last changed {when}.");
                 let t = self.targets(&path);
                 self.push(out, 3, G_UNLINKED, &name, &note, t, false, Action::Delete, None);
             }
