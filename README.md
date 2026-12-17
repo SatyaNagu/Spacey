@@ -82,3 +82,20 @@ Everything happens on your own computer. Spacey has no account, sends nothing an
     <td colspan="2"><img src="docs/steps/10-report.png" alt="The report after freeing: 101 GB freed of 111 GB expected, free space up from 78.2 GB to 179 GB, a Needs admin permission section with Finish with admin permission, and an Open in another app section naming the program that has files open" /><br /><b>7 · Hold to free, then read the report.</b> Expected against freed, what went to the Recycle Bin, and everything that stayed, grouped by why, with the fix beside each: <b>Finish with admin permission</b>, or the name of the program that has the files open.</td>
   </tr>
 </table>
+
+## The three tiers
+
+| Tier | What is in it | What deleting costs |
+| --- | --- | --- |
+| **1 · Safe to delete** | Graphics card caches, temporary files, crash reports, old versions of apps, old installers, and files that removed apps left behind | Nothing you made. Temporary files come back on their own |
+| **2 · Safe, with a small cost** | Coding libraries and build files, browser temporary files, AI models you haven't used in a while, Visual Studio setup files, and leftovers that may have your saves | Something downloads again or opens slower once, or saves you may still want (marked) |
+| **3 · You decide** | Docker images, Linux on Windows, coding kits, AI models you use, setup files and old files in Downloads, the hibernation file, folders no app seems to use | Things you might still use |
+
+Each tier is a numbered list, biggest first. There are four ways to choose:
+
+- **Tick in the list.** Open a tier (the orbit zooms into it) and tick findings, or open a finding to tick single things inside it.
+- **Click the ring.** A slice of the ring ticks that finding.
+- **Drag the amber hand** round from the free space: it takes the safest things first.
+- **Type the numbers** the way you would write them in a message: `1: 2-9  3: 1, 4  c: 1-3`.
+
+**Duplicate files** are found by size, then by each file's first and last 64 KB, then by the whole file, so nothing is called a duplicate unless every byte matches. Whole duplicated folders are found too. One copy stays; the others go to the Recycle Bin, so you can get them back.
