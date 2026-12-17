@@ -3,6 +3,16 @@
   "private": true,
   "version": "0.2.0",
   "description": "See your drive in layers, pick what goes, and get the space back.",
+  "license": "MIT",
+  "author": "SatyaNagu",
+  "homepage": "https://github.com/SatyaNagu/Spacey#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SatyaNagu/Spacey.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SatyaNagu/Spacey/issues"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",
