@@ -62,3 +62,23 @@ Spacey reads a whole drive and shows it as an orbit.
 Point at any part and the centre says what it is. Tick what you want gone in the list beside the orbit, or click a slice of the ring; ticked things are pulled out of orbit in amber. Then hold the button to free the space. Afterwards Spacey tells you how much it expected to free, how much it freed, and what stayed and why, with the fix beside each leftover.
 
 Everything happens on your own computer. Spacey has no account, sends nothing anywhere, and deletes nothing until you hold the button.
+
+## A clean, step by step
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/steps/01-start.png" alt="Spacey before a scan: a dial showing 78.2 GB free on C: with a Scan C: button, and the three tiers explained on the right" /><br /><b>1 · Pick a drive and scan.</b> The drive switch at the top shows how much each drive has free. Nothing is touched by a scan.</td>
+    <td width="50%"><img src="docs/steps/02-scanning.png" alt="The scan in progress: a radar beam sweeping round the dial with blips, and a live count of what has been read" /><br /><b>2 · It sweeps like a radar.</b> A beam turns with blips for what it finds and a live count, and the results are painted in behind it.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/steps/04-pointing.png" alt="Pointing at the Graphics card caches slice: the centre of the orbit now reads Graphics card caches, 46.1 GB" /><br /><b>3 · Point at anything.</b> The centre says what a slice is and how big it is.</td>
+    <td><img src="docs/steps/05-tier.png" alt="The Safe to delete tier opened: the ring zooms into it, and the list shows nine numbered findings, biggest first, each with a tick box" /><br /><b>4 · Open a tier.</b> The ring zooms into it, and the list shows its findings as a numbered list, biggest first.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/steps/06-ticked.png" alt="Every finding in Safe to delete ticked: the ring turns amber and the button now reads Hold to delete 108 GB" /><br /><b>5 · Tick what goes.</b> Ticked findings are pulled out of orbit in amber, and the button shows how much you will free.</td>
+    <td><img src="docs/steps/07-inside.png" alt="A finding opened to show the single things inside it, each with its size, what it is and where it lives" /><br /><b>6 · Look inside.</b> Open a finding to tick single things in it, each with its size, what it is and where it lives.</td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/steps/10-report.png" alt="The report after freeing: 101 GB freed of 111 GB expected, free space up from 78.2 GB to 179 GB, a Needs admin permission section with Finish with admin permission, and an Open in another app section naming the program that has files open" /><br /><b>7 · Hold to free, then read the report.</b> Expected against freed, what went to the Recycle Bin, and everything that stayed, grouped by why, with the fix beside each: <b>Finish with admin permission</b>, or the name of the program that has the files open.</td>
+  </tr>
+</table>
