@@ -129,7 +129,8 @@ function makeDupes(): DupSet[] {
 }
 
 const TOTAL = 653 * GB;
-let free = 78.2 * GB;
+// ?free=250 tries the layout with a roomier drive, like a real one after a clean.
+let free = (Number(new URLSearchParams(location.search).get("free")) || 78.2) * GB;
 let items: Item[] = [];
 let dupes: DupSet[] = [];
 let lastReport: Report | null = null;

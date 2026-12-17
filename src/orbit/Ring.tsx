@@ -136,7 +136,10 @@ function computeGeo(s: Spacey, focus: Focus, w: number, h: number, scanView = fa
   const sumW = parts.reduce((a, p) => a + p.weight, 0) || 1;
   const per = (TAU - gap * parts.length) / sumW;
   const blocks: Block[] = [];
-  let cur = START;
+  // Free space ends at the top and runs to the left; what comes after it starts at the top and runs
+  // down the right, so the findings and their names always begin at the top right, however much is free.
+  const freeSpan = !focus && parts[0]?.key === "free" ? parts[0].weight * per : 0;
+  let cur = focus ? START : -gap / 2 - freeSpan;
   for (const p of parts) {
     const a1 = cur + (focus ? TAU - 0.0001 : p.weight * per);
     blocks.push({ key: p.key, bytes: p.bytes, a0: cur, a1 });
@@ -568,8 +571,9 @@ function RingLayer({ s, focus, view, dir, from, leaving, w, h, scanShare: liveSh
   };
   const depthOf = (angle: number) => {
     let a = angle;
-    while (a < START) a += TAU;
-    while (a >= START + TAU) a -= TAU;
+    const start = geo.blocks[0]?.a0 ?? START;
+    while (a < start) a += TAU;
+    while (a >= start + TAU) a -= TAU;
     if (keptBlock && a > keptBlock.a0) return a > (keptBlock.a0 + keptBlock.a1) / 2 ? 0 : cand;
     let sum = 0;
     for (const b of tierBlocks) {
