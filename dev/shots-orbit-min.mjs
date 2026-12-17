@@ -1,0 +1,22 @@
+// The app at its smallest window (760 x 600): after a scan, with something ticked.
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "playwright-core";
+const out = path.join(path.dirname(fileURLToPath(import.meta.url)), "shots");
+const browser = await chromium.launch({ channel: "msedge", headless: true });
+const page = await browser.newPage({ viewport: { width: 760, height: 600 }, deviceScaleFactor: 1 });
+const errors = [];
+page.on("pageerror", (e) => errors.push(String(e)));
+await page.goto("http://localhost:5187/?free=250");
+await page.waitForSelector("#splash", { state: "detached", timeout: 20000 });
+await page.screenshot({ path: path.join(out, "min-0-before.png") });
+await page.click(".o-scan");
+await page.waitForSelector('.o-seg[data-kind="group"]', { timeout: 20000 });
+await page.waitForTimeout(2600);
+await page.locator('.o-seg[data-id="1:Graphics card caches"] path').first().dispatchEvent("click");
+await page.mouse.move(5, 300);
+await page.waitForTimeout(600);
+await page.screenshot({ path: path.join(out, "min-1-ticked.png") });
+await page.screenshot({ path: path.join(out, "min-2-full.png"), fullPage: true });
+console.log(errors.length ? `errors:\n${errors.join("\n")}` : "no page errors");
+await browser.close();

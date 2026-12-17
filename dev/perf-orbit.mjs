@@ -12,7 +12,7 @@ const cdp = await page.context().newCDPSession(page);
 await cdp.send("Performance.enable");
 const metrics = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
 
-await page.goto(process.env.PAGE ?? "http://localhost:5187/orbit.html");
+await page.goto(process.env.PAGE ?? "http://localhost:5187/");
 await page.waitForSelector("#splash", { state: "detached", timeout: 20000 });
 await page.click(".o-scan");
 await page.waitForSelector('.o-seg[data-kind="group"]', { timeout: 20000 });
@@ -31,8 +31,10 @@ await page.evaluate(() => {
 });
 
 const stage = await page.locator(".o-stage").boundingBox();
-const cx = stage.x + stage.width / 2, cy = stage.y + stage.height / 2;
-const R = Math.max(110, Math.min(stage.height / 2 - 30, stage.width / 2 - 215));
+// The legend takes 62 px under the ring, so the ring centres in the space above it (as in computeGeo).
+const usable = stage.height - 62;
+const cx = stage.x + stage.width / 2, cy = stage.y + usable / 2;
+const R = Math.max(110, Math.min(usable / 2 - 22, stage.width / 2 - 215));
 const sweep = async (r, steps) => {
   for (let i = 0; i <= steps; i++) {
     const a = (i / steps) * Math.PI * 2;
@@ -47,6 +49,16 @@ await page.evaluate(() => (window.__rec = true));
 // Point around the ring, over every finding.
 await phase("point");
 await sweep(R * 0.69, 90);
+// Point along the legend, lighting each part of the ring in turn.
+await phase("legend");
+const lg0 = await metrics();
+const lgT0 = Date.now();
+for (const k of await page.locator(".o-key").all()) {
+  await k.hover();
+  await page.waitForTimeout(260);
+}
+const lg1 = await metrics();
+const legendCost = { busy: lg1.TaskDuration - lg0.TaskDuration, wall: (Date.now() - lgT0) / 1000 };
 // Zoom into two tiers and back, from the list.
 for (const n of [0, 1]) {
   await page.mouse.move(10, 10);
@@ -101,5 +113,6 @@ console.log(`[${label}] using it: ${busy.toFixed(2)} s of main-thread work in ${
 console.log(`[${label}]   script ${(used.ScriptDuration - before.ScriptDuration).toFixed(2)} s · style ${(used.RecalcStyleDuration - before.RecalcStyleDuration).toFixed(2)} s · layout ${(used.LayoutDuration - before.LayoutDuration).toFixed(2)} s`);
 console.log(`[${label}]   frames: median ${pct(0.5).toFixed(0)} ms · 95% under ${pct(0.95).toFixed(0)} ms · ${janky} of ${frames.length} over 50 ms`);
 console.log(`[${label}]   over 50 ms by action: ${Object.entries(byPhase).map(([k, v]) => `${k} ${v.slow}/${v.n}`).join(" · ")}`);
+console.log(`[${label}]   legend alone: ${legendCost.busy.toFixed(2)} s of work in ${legendCost.wall.toFixed(1)} s (${legendCost.wall ? ((legendCost.busy / legendCost.wall) * 100).toFixed(0) : 0}% busy) · the rest: ${(busy - legendCost.busy).toFixed(2)} s in ${(wall - legendCost.wall).toFixed(1)} s (${(((busy - legendCost.busy) / (wall - legendCost.wall)) * 100).toFixed(0)}% busy)`);
 console.log(`[${label}] idle: ${(((idle1.TaskDuration - idle0.TaskDuration) / 6) * 100).toFixed(1)}% busy`);
 await browser.close();

@@ -84,11 +84,11 @@
   letter-spacing: 0.2em;
   pointer-events: none;
 }
+/* Only the pull-out glides. Opacity fades only when a piece is freed (below), so the legend's
+ * spotlight dims and restores the ring in a single repaint. */
 .o-seg {
   cursor: pointer;
-  transition:
-    transform 450ms var(--ease),
-    opacity 700ms ease;
+  transition: transform 450ms var(--ease);
 }
 /* Lit by an outline, not a filter: a filter would repaint the whole ring on every hover. */
 .o-seg[data-hover] .o-main {
@@ -123,10 +123,10 @@
 }
 .o-label {
   pointer-events: none;
-  transition: opacity 300ms;
 }
 .o-label[data-gone] {
   opacity: 0;
+  transition: opacity 300ms;
 }
 .o-lname {
   font: 600 13px/1 var(--sans);
@@ -1388,12 +1388,12 @@ html[data-lite] .o-layer[data-dir="reveal"][data-leaving] {
     transform: translateX(-10px) scale(0.9);
   }
 }
-/* The spotlight: everything but the part being pointed at steps back. */
+/* The spotlight: everything but the part being pointed at steps back. It switches at once: a fade
+ * would repaint the whole ring on every frame of it, which a slow PC feels. */
 .o-stage[data-spot] .o-seg,
 .o-stage[data-spot] .o-block,
 .o-stage[data-spot] .o-label {
   opacity: 0.16;
-  transition: opacity 220ms ease;
 }
 .o-stage[data-spot="1"] :is(.o-seg, .o-label)[data-tier="1"],
 .o-stage[data-spot="2"] :is(.o-seg, .o-label)[data-tier="2"],
@@ -1414,13 +1414,10 @@ html[data-lite] .o-layer[data-dir="reveal"][data-leaving] {
     font-size: 11.5px;
   }
 }
-/* On a slow PC the spotlight switches at once instead of fading every piece of the ring. */
-html[data-lite] .o-stage[data-spot] :is(.o-seg, .o-block, .o-label),
 html[data-lite] .o-key {
   transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .o-stage[data-spot] :is(.o-seg, .o-block, .o-label),
   .o-key,
   .o-key-ticked {
     transition: none;
