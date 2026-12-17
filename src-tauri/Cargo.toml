@@ -1,7 +1,9 @@
 [package]
 name = "spacey"
 version = "0.2.0"
-description = "See your drive in layers, pick what goes, and get the space back"
+description = "See your drive as an orbit, tick what goes, and get the space back"
+license = "MIT"
+repository = "https://github.com/SatyaNagu/Spacey"
 authors = ["SatyaNagu"]
 edition = "2024"
 rust-version = "1.92"
