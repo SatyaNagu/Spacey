@@ -119,3 +119,32 @@ Docker's disk file only shrinks in that administrator pass, with Docker Desktop 
 ## Smooth on every PC
 
 Every PC gets the same Spacey. Each effect is built so the graphics card (or, without one, the processor) only moves and fades pictures drawn once: the radar beam is drawn a single time and only turned, and the results reveal turns layers instead of repainting the ring. So even a low-end PC plays it all smoothly, and an idle Spacey costs almost nothing.
+
+## Run it yourself
+
+You need [Node.js](https://nodejs.org) 22, [Rust](https://rustup.rs) (stable, MSVC) and the WebView2 runtime, which comes with Windows 11.
+
+```powershell
+git clone https://github.com/SatyaNagu/Spacey.git
+cd Spacey
+npm install
+```
+
+```powershell
+npm run tauri dev      # the desktop app, with the real engine
+npm run dev            # the screen alone in a browser, on a made-up drive
+npm run tauri build    # the Windows installer (MSI)
+```
+
+The installer is written to `src-tauri/target/release/bundle/msi/`. It is not code-signed yet, so Windows may show a "Windows protected your PC" notice: choose **More info**, then **Run anyway**.
+
+`npm run dev` is the safe way to look around: the page runs on a made-up demo drive and has no way to touch a disk.
+
+### Checks
+
+```powershell
+npm run check:picks                 # typed picks are read the way people write them
+cd src-tauri; cargo test --lib      # the engine: deleting, keeping, locked files, copies
+```
+
+`spacey --dump <root> <out.json>` scans without a window and writes what it found, for testing the rules on a real drive. Nothing is deleted.
