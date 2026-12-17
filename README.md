@@ -99,3 +99,23 @@ Each tier is a numbered list, biggest first. There are four ways to choose:
 - **Type the numbers** the way you would write them in a message: `1: 2-9  3: 1, 4  c: 1-3`.
 
 **Duplicate files** are found by size, then by each file's first and last 64 KB, then by the whole file, so nothing is called a duplicate unless every byte matches. Whole duplicated folders are found too. One copy stays; the others go to the Recycle Bin, so you can get them back.
+
+## What it will not touch
+
+- Anything a running program is using right now. It is kept, and the report names the program.
+- Files inside a project (git, `package.json`, `Cargo.toml` and the like) when looking for copies, and the same file kept under two names in one folder.
+- Windows' own folders, `Windows\Installer`, `WinSxS`, and the package caches installers need to update or uninstall.
+- Visual Studio's install records (`_Instances`) when its package cache is cleared.
+- The newest version of an app when its old versions are cleared.
+
+An app counts as uninstalled only when nothing proves it is still here: its installer entry, its program file, a running copy, a Windows service, a Steam, Epic or Xbox game folder, or a tool on the PATH.
+
+## Finishing as administrator
+
+Spacey runs as you. Anything Windows only lets an administrator delete is listed in the report under **Needs admin permission**. **Finish with admin permission** starts a second copy of Spacey through PowerShell with *Run as administrator*; Windows asks you first. That copy frees only what is left from your picks, with the same rules, and reports back. You can also paste the command shown into Terminal (Admin) yourself and press **I've done it**.
+
+Docker's disk file only shrinks in that administrator pass, with Docker Desktop closed.
+
+## Smooth on every PC
+
+Every PC gets the same Spacey. Each effect is built so the graphics card (or, without one, the processor) only moves and fades pictures drawn once: the radar beam is drawn a single time and only turned, and the results reveal turns layers instead of repainting the ring. So even a low-end PC plays it all smoothly, and an idle Spacey costs almost nothing.
