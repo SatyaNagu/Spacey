@@ -122,15 +122,25 @@ function computeGeo(s: Spacey, focus: Focus, w: number, h: number, scanView = fa
   type Part = { key: Block["key"]; bytes: number; weight: number };
   let parts: Part[];
   if (focus) parts = [{ key: focus, bytes: bytesOf[focus], weight: 1 }];
-  else if (scanned && cand > 0)
+  else if (scanned && cand > 0) {
+    // The ring is for choosing, so what can be freed gets most of it, however roomy the drive is:
+    // at least 60%, at most 75%. Free space and what Spacey keeps share the rest by size (kept folded),
+    // each big enough to read. Their real sizes are written in the centre.
+    const keptW = Math.min(kept, (s.free + cand) * 0.6);
+    const share = Math.min(0.75, Math.max(0.6, cand / (s.free + cand + keptW)));
+    const rest = 1 - share;
+    const side = s.free + keptW;
+    let freeW = side > 0 ? (rest * s.free) / side : 0;
+    if (s.free > 0 && keptW > 0) freeW = Math.min(rest * 0.75, Math.max(rest * 0.25, freeW));
+    else freeW = s.free > 0 ? rest : 0;
     parts = (
       [
-        { key: "free", bytes: s.free, weight: s.free },
-        ...([1, 2, 3, "c"] as Kind[]).map((k) => ({ key: k, bytes: bytesOf[k], weight: bytesOf[k] })),
-        // What Spacey keeps is folded, so the things you can free get the room.
-        { key: "kept", bytes: kept, weight: Math.min(kept, (s.free + cand) * 0.6) },
+        { key: "free", bytes: s.free, weight: freeW },
+        ...([1, 2, 3, "c"] as Kind[]).map((k) => ({ key: k, bytes: bytesOf[k], weight: (share * bytesOf[k]) / cand })),
+        { key: "kept", bytes: kept, weight: kept > 0 ? rest - freeW : 0 },
       ] as Part[]
     ).filter((p) => p.weight > 0);
+  }
   else parts = [{ key: "free", bytes: s.free, weight: s.free }, { key: "used", bytes: used, weight: used }];
   const gap = focus ? 0 : 0.014;
   const sumW = parts.reduce((a, p) => a + p.weight, 0) || 1;
