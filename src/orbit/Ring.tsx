@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { sizeParts, size, TIER_NAME, TIER_DESC, plural } from "../format";
 import { Loader } from "../components/Logo";
 import type { Spacey } from "../next/useSpacey";
@@ -7,6 +7,7 @@ import { useCount } from "../next/useCount";
 import { hoverStore, useHover, type Hover } from "./hover";
 import { palette, TIER_COL } from "./palette";
 import { Legend, Spotlight } from "./Legend";
+import { softwareGraphics } from "./graphics";
 
 export type Focus = 1 | 2 | 3 | "c" | null;
 type Kind = 1 | 2 | 3 | "c";
@@ -357,6 +358,51 @@ const RingSvg = memo(function RingSvg({ geo, focus, ready, onHover, onPick, onTi
 });
 
 const BEAM_S = 2.6;
+
+/**
+ * The radar beam: a soft wedge trailing a bright edge, drawn once onto a canvas already cut to the
+ * ring, then only turned. Only the trailing wedge is drawn (a third of the circle's area) and nothing
+ * masks it, so turning it is one plain picture moved by the graphics card, or cheaply by the
+ * processor on a PC without one. A masked full-circle gradient made those PCs drop a quarter of
+ * their frames.
+ */
+function Beam({ R, className, style }: { R: number; className: string; style?: CSSProperties }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => {
+    const c = ref.current;
+    const g = c?.getContext("2d");
+    if (!c || !g) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = Math.round(R * dpr);
+    c.height = Math.round(R * 1.5 * dpr);
+    g.scale(dpr, dpr);
+    // The ring's centre is at (R, R) here; angles run clockwise from the top, as in CSS.
+    const sweep = g.createConicGradient(-Math.PI / 2, R, R);
+    for (const [deg, color] of [
+      [0, "rgb(180 165 255 / 0)"],
+      [240, "rgb(180 165 255 / 0)"],
+      [290, "rgb(180 165 255 / 0.12)"],
+      [330, "rgb(186 172 255 / 0.22)"],
+      [354, "rgb(198 186 255 / 0.36)"],
+      [359, "rgb(226 218 255 / 0.55)"],
+      [359.8, "rgb(255 255 255 / 0.8)"],
+      [360, "rgb(255 255 255 / 0)"],
+    ] as const)
+      sweep.addColorStop(deg / 360, color);
+    g.fillStyle = sweep;
+    g.fillRect(0, 0, R, R * 1.5);
+    // Cut to the ring, with soft edges.
+    const band = g.createRadialGradient(R, R, 0, R, R, R * 0.9);
+    band.addColorStop(0.435 / 0.9, "rgb(0 0 0 / 0)");
+    band.addColorStop(0.45 / 0.9, "#000");
+    band.addColorStop(0.88 / 0.9, "#000");
+    band.addColorStop(1, "rgb(0 0 0 / 0)");
+    g.globalCompositeOperation = "destination-in";
+    g.fillStyle = band;
+    g.fillRect(0, 0, R, R * 1.5);
+  }, [R]);
+  return <canvas ref={ref} className={className} style={{ width: R, height: R * 1.5, transformOrigin: `${R}px ${R}px`, ...style }} />;
+}
 const TIERS = [palette.t1, palette.t2, palette.t3];
 
 /** A small, steady set of places on the ring where blips light up as the beam passes. */
@@ -395,7 +441,7 @@ const ScanScene = memo(function ScanScene({ geo }: { geo: Geo }) {
           <i />
         </div>
       ))}
-      <div className="o-beam" style={{ animationDuration: `${BEAM_S}s` }} />
+      <Beam R={R} className="o-beam" style={{ animationDuration: `${BEAM_S}s` }} />
       {BLIPS.map((b, i) => (
         <i
           key={i}
@@ -417,11 +463,91 @@ const ScanScene = memo(function ScanScene({ geo }: { geo: Geo }) {
 });
 
 /** The beam's last pass: one turn, from where it was, painting the results in behind its edge. */
-function RevealBeam({ geo }: { geo: Geo }) {
+function RevealBeam({ geo, from }: { geo: Geo; from: number }) {
   const { cx, cy, R } = geo;
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const beam = box.current?.firstElementChild as HTMLElement | null;
+    if (!beam || still()) return;
+    // The same frames as the sweep (below), so the edge of the results stays exactly under the beam.
+    beam.animate(
+      sweepFrames((a, t) => ({ transform: `rotate(${from + a}deg)`, opacity: t < 0.88 ? 1 : 1 - (t - 0.88) / 0.12 })),
+      { duration: REVEAL_MS, fill: "both" },
+    );
+  }, [from]);
   return (
-    <div className="o-scanfx" style={{ left: cx - R, top: cy - R, width: R * 2, height: R * 2 }} aria-hidden>
-      <div className="o-beam o-beam-once" />
+    <div ref={box} className="o-scanfx" style={{ left: cx - R, top: cy - R, width: R * 2, height: R * 2 }} aria-hidden>
+      <Beam R={R} className="o-beam o-beam-once" />
+    </div>
+  );
+}
+
+const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** The sweep's easing, cubic-bezier(.45, .05, .4, 1): how far round it is (0 to 1) at a time (0 to 1). */
+function sweepEase(t: number): number {
+  const [x1, y1, x2, y2] = [0.45, 0.05, 0.4, 1];
+  const bx = (u: number) => 3 * x1 * u * (1 - u) ** 2 + 3 * x2 * u * u * (1 - u) + u ** 3;
+  const by = (u: number) => 3 * y1 * u * (1 - u) ** 2 + 3 * y2 * u * u * (1 - u) + u ** 3;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    if (bx(mid) < t) lo = mid;
+    else hi = mid;
+  }
+  return by((lo + hi) / 2);
+}
+/** One turn and a little more (380°), sampled finely enough that straight steps between samples look like the curve. */
+function sweepFrames(frame: (angle: number, t: number) => Keyframe): Keyframe[] {
+  const n = 48;
+  return Array.from({ length: n + 1 }, (_, i) => ({ ...frame(380 * sweepEase(i / n), i / n), offset: i / n }));
+}
+
+/**
+ * The results arriving, swept in behind the beam's edge (or, for the scan view, swept away in front of
+ * it) without redrawing anything: the old way masked the ring with a turning gradient, which repainted
+ * the whole ring on every frame. Here the drawing sits in two half-circle windows, the right half and
+ * the left half, each inside a half that turns (the classic pie reveal), with the drawing turned back
+ * the other way so it holds still. The graphics card only turns pictures painted once, so every PC
+ * plays it the same.
+ */
+function Sweep({ cx, cy, w, from, out, children }: { cx: number; cy: number; w: number; from: number; out: boolean; children: ReactNode }) {
+  const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el || still()) return;
+    const spins = el.querySelectorAll<HTMLElement>(".o-sw-spin");
+    const keeps = el.querySelectorAll<HTMLElement>(".o-sw-keep");
+    [0, 1].forEach((half) => {
+      // How far into this half the edge is (0 to 180°). In, a window opens behind the edge; out, it closes in front of it.
+      const turn = (a: number) => {
+        const into = Math.min(180, Math.max(0, a - half * 180));
+        return out ? into : into - 180;
+      };
+      spins[half].animate(sweepFrames((a) => ({ transform: `rotate(${turn(a)}deg)` })), { duration: REVEAL_MS, fill: "both" });
+      keeps[half].animate(sweepFrames((a) => ({ transform: `rotate(${-turn(a)}deg)` })), { duration: REVEAL_MS, fill: "both" });
+    });
+  }, [from, out]);
+  const origin = `${cx}px ${cy}px`;
+  // A half-plane through the centre, reaching well past the drawing so no name beside the ring is cut.
+  const halfClip = (left: boolean) => (left ? `inset(-4000px ${w - cx}px -4000px -4000px)` : `inset(-4000px -4000px -4000px ${cx}px)`);
+  const half = (left: boolean) => (
+    <div className="o-sw-box" style={{ clipPath: halfClip(left) }}>
+      <div className="o-sw-box o-sw-spin" style={{ transformOrigin: origin }}>
+        <div className="o-sw-box" style={{ clipPath: halfClip(left) }}>
+          <div className="o-sw-box o-sw-keep" style={{ transformOrigin: origin }}>
+            <div className="o-sw-box" style={{ transform: `rotate(${-from}deg)`, transformOrigin: origin }}>
+              {children}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+  return (
+    <div ref={root} className="o-sw-box" style={{ transform: `rotate(${from}deg)`, transformOrigin: origin }}>
+      {half(false)}
+      {half(true)}
     </div>
   );
 }
@@ -610,29 +736,49 @@ function RingLayer({ s, focus, view, dir, from, leaving, w, h, scanShare: liveSh
   };
   const move = (e: PointerEvent<SVGElement>) => dragging && s.setDepth(depthOf(toAngle(e)));
 
+  // The results sweep in once; afterwards the drawing is a single plain copy again.
+  const [sweptAt, setSweptAt] = useState("");
+  const sweepKey = dir === "reveal" ? `${from}|${leaving}` : "";
+  useEffect(() => {
+    if (!sweepKey) return;
+    const t = window.setTimeout(() => setSweptAt(sweepKey), REVEAL_MS + 40);
+    return () => window.clearTimeout(t);
+  }, [sweepKey]);
+  // Without a graphics card the same sweep is drawn with a mask instead (see graphics.ts and the CSS).
+  const sweeping = !!sweepKey && sweptAt !== sweepKey && !softwareGraphics();
+  const art = (
+    <>
+      <RingSvg geo={geo} focus={focus} ready={s.ready} onHover={onSegHover} onPick={onPick} onTier={onTier} scanShare={scanShare} />
+        {showHand && (
+        <svg className="o-handsvg" width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
+          {/* drawn pointing up, then turned, so it glides from one pick to the next */}
+          <g className="o-hand-rot" style={{ transform: `rotate(${(handA * 180) / Math.PI}deg)`, transformOrigin: `${cx}px ${cy}px` }}>
+            <g className="o-hand" onPointerDown={down} onPointerMove={move} onPointerUp={() => setDragging(false)} onPointerCancel={() => setDragging(false)}>
+              <line x1={cx} y1={cy - hubR - 2} x2={cx} y2={cy - r3[1] - 14} stroke="transparent" strokeWidth={24} />
+              <line x1={cx} y1={cy - hubR - 2} x2={cx} y2={cy - r3[1] - 14} className="o-hand-halo" />
+              <line x1={cx} y1={cy - hubR - 2} x2={cx} y2={cy - r3[1] - 14} className="o-hand-line" />
+              <circle cx={cx} cy={cy - r3[1] - 30} r={19} className="o-knob-halo" />
+              <circle cx={cx} cy={cy - r3[1] - 30} r={15} className="o-knob" />
+              <path d={`M${cx - 3} ${cy - r3[1] - 35}l-4 5 4 5M${cx + 3} ${cy - r3[1] - 35}l4 5 -4 5`} className="o-knob-mark" />
+            </g>
+          </g>
+        </svg>
+      )}
+    </>
+  );
+
   return (
     <div className="o-layer" data-dir={dir} data-leaving={leaving || undefined} style={{ ["--from" as string]: `${from}deg` }}>
       {/* The drawing is swept in (or out) by the beam; the centre crossfades instead. */}
-      <div className="o-art">
-        <RingSvg geo={geo} focus={focus} ready={s.ready} onHover={onSegHover} onPick={onPick} onTier={onTier} scanShare={scanShare} />
-        {showHand && (
-          <svg className="o-handsvg" width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
-            {/* drawn pointing up, then turned, so it glides from one pick to the next */}
-            <g className="o-hand-rot" style={{ transform: `rotate(${(handA * 180) / Math.PI}deg)`, transformOrigin: `${cx}px ${cy}px` }}>
-              <g className="o-hand" onPointerDown={down} onPointerMove={move} onPointerUp={() => setDragging(false)} onPointerCancel={() => setDragging(false)}>
-                <line x1={cx} y1={cy - hubR - 2} x2={cx} y2={cy - r3[1] - 14} stroke="transparent" strokeWidth={24} />
-                <line x1={cx} y1={cy - hubR - 2} x2={cx} y2={cy - r3[1] - 14} className="o-hand-halo" />
-                <line x1={cx} y1={cy - hubR - 2} x2={cx} y2={cy - r3[1] - 14} className="o-hand-line" />
-                <circle cx={cx} cy={cy - r3[1] - 30} r={19} className="o-knob-halo" />
-                <circle cx={cx} cy={cy - r3[1] - 30} r={15} className="o-knob" />
-                <path d={`M${cx - 3} ${cy - r3[1] - 35}l-4 5 4 5M${cx + 3} ${cy - r3[1] - 35}l4 5 -4 5`} className="o-knob-mark" />
-              </g>
-            </g>
-          </svg>
-        )}
-      </div>
+      <div className="o-art">{sweeping ? (
+        <Sweep cx={cx} cy={cy} w={w} from={from} out={leaving}>
+          {art}
+        </Sweep>
+      ) : (
+        art
+      )}</div>
       {!geo.scanned && !leaving && (s.phase === "scanning" || s.phase === "sorting") && <ScanScene geo={geo} />}
-      {dir === "reveal" && !leaving && <RevealBeam geo={geo} />}
+      {dir === "reveal" && !leaving && <RevealBeam geo={geo} from={from} />}
       <div className="o-hub" style={{ left: cx - hubR * 0.86, top: cy - hubR * 0.86, width: hubR * 1.72, height: hubR * 1.72, fontSize: hubR / 9 }}>
         <Hub s={s} geo={geo} focus={focus} active={!leaving} scanView={scanView} onFocus={onFocus} />
       </div>

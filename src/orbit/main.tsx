@@ -1,4 +1,4 @@
-// Spacey as an orbit, as a page beside the app: same engine, same demo drive, new screen.
+// Spacey: the drive as an orbit. The app's page, and the browser demo of it.
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/figtree";
@@ -9,11 +9,9 @@ import "./orbit.css";
 import OrbitApp from "./OrbitApp";
 import { hideSplash } from "../splash";
 import { startLogoPause } from "../logoPause";
-import { startLite } from "./lite";
 import { applyPalette } from "./palette";
+import { checkGraphicsSoon } from "./graphics";
 
-// A slower PC gets a lighter look, before anything draws.
-startLite();
 applyPalette();
 
 createRoot(document.getElementById("root")!).render(
@@ -24,3 +22,4 @@ createRoot(document.getElementById("root")!).render(
 
 window.setTimeout(hideSplash, 7000);
 startLogoPause();
+checkGraphicsSoon();

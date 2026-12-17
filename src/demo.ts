@@ -185,7 +185,9 @@ export const demo: Api = {
   },
   async scan(root: string, onProgress: (p: Progress) => void): Promise<ScanResult> {
     const used = TOTAL - free;
-    const steps = Math.round(46 * speed());
+    // ?scan=20 makes the scan last 20 seconds, about as long as a real one, for checking the radar.
+    const secs = Number(new URLSearchParams(location.search).get("scan"));
+    const steps = secs > 0 ? Math.round((secs * 1000) / 60) : Math.round(46 * speed());
     for (let i = 1; i <= steps; i++) {
       await wait(60);
       const t = i / steps;

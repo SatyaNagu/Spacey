@@ -14,7 +14,7 @@ Spacey reads a whole drive and shows it as an orbit. The inner ring is what the 
 
 Each tier is a numbered list, biggest first. Open a tier in the list (the orbit zooms into it) and tick findings, or open a finding to tick single things inside it. You can also click a slice of the ring, drag the amber hand round from the free space to take the safest things first, or type the numbers the way you would write them in a message: `1: 2-9  3: 1, 4  c: 1-3`.
 
-On a slower PC Spacey drops its star field and glows and turns its zooms into short fades, by itself.
+Every PC gets the same Spacey: each effect is built so the graphics card (or, without one, the processor) only moves and fades pictures drawn once, so even a low-end PC plays it all smoothly.
 
 **Duplicate files** are found by size, then by each file's first and last 64 KB, then by the whole file, so nothing is called a duplicate unless every byte matches. Whole duplicated folders are found too. One copy stays; the others go to the Recycle Bin, so you can get them back.
 
