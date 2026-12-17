@@ -1414,3 +1414,42 @@ html[data-lite] .o-layer[data-dir="reveal"][data-leaving] {
     font-size: 11.5px;
   }
 }
+/* On a slow PC the spotlight switches at once instead of fading every piece of the ring. */
+html[data-lite] .o-stage[data-spot] :is(.o-seg, .o-block, .o-label),
+html[data-lite] .o-key {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .o-stage[data-spot] :is(.o-seg, .o-block, .o-label),
+  .o-key,
+  .o-key-ticked {
+    transition: none;
+    animation: none;
+  }
+}
+/* A short window: the panel tightens up, and if it still cannot fit, its contents scroll instead of
+ * running under the button at the bottom. */
+.o-pane {
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3150 transparent;
+}
+@media (max-height: 800px) {
+  .o-panel {
+    gap: 10px;
+    padding: 20px 20px 18px;
+  }
+  .o-pane {
+    gap: 10px;
+  }
+  .o-panel-big {
+    font-size: 40px;
+  }
+  .o-tier {
+    padding-block: 7px;
+  }
+  .o-pulled {
+    min-height: 44px;
+  }
+}
