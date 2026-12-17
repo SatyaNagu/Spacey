@@ -1,5 +1,6 @@
-import { memo, useId, type ReactNode } from "react";
+import { memo, useEffect, useId, useRef, type ReactNode } from "react";
 import { LOGO_LAYER_CSS, logoHtml } from "../logo";
+import { playAtRate } from "../logoRate";
 
 /** The logo's styles. index.html already carries them for the opening screen; this covers anywhere else. */
 function useLogoStyles(): void {
@@ -14,10 +15,13 @@ function useLogoStyles(): void {
  * The Spacey logo as the app icon: the night tile with the three chevrons dropping into the amber line.
  * Memoised, so the many re-renders during a scan never touch it and its loop never restarts.
  */
-export const Logo = memo(function Logo({ size = 30, animated = true }: { size?: number; animated?: boolean }) {
+export const Logo = memo(function Logo({ size = 30, animated = true, fps }: { size?: number; animated?: boolean; fps?: number }) {
   useLogoStyles();
   const id = useId();
-  return <span className="logo" style={{ width: size, height: size }} dangerouslySetInnerHTML={{ __html: logoHtml({ id, still: !animated }) }} />;
+  const box = useRef<HTMLSpanElement>(null);
+  // With a frame rate, the loop steps at that rate instead of the screen's: far less drawing, all day.
+  useEffect(() => (fps && animated && box.current ? playAtRate(box.current, fps) : undefined), [fps, animated]);
+  return <span ref={box} className="logo" style={{ width: size, height: size }} dangerouslySetInnerHTML={{ __html: logoHtml({ id, still: !animated }) }} />;
 });
 
 /**

@@ -18,7 +18,8 @@ export default function OrbitApp() {
   return (
     <div className="o-app" style={{ ["--air" as string]: airColour(share) }}>
       <header className="o-top">
-        <Logo size={32} animated />
+        {/* Always moving, at 30 frames a second (20 on a slow PC): smooth at this size, and almost free. */}
+        <Logo size={32} animated fps={document.documentElement.dataset.lite ? 20 : 30} />
         <span className="o-word">Spacey</span>
         <DriveSwitch
           drives={s.drives}
