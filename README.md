@@ -148,3 +148,54 @@ cd src-tauri; cargo test --lib      # the engine: deleting, keeping, locked file
 ```
 
 `spacey --dump <root> <out.json>` scans without a window and writes what it found, for testing the rules on a real drive. Nothing is deleted.
+
+## How it is built
+
+| Part | Made with |
+| --- | --- |
+| Desktop shell | [Tauri 2](https://tauri.app) |
+| The engine: reading, sorting, deleting | Rust |
+| The screen | React 19 and TypeScript, bundled by Vite |
+| The orbit | SVG for the ring, a canvas for the radar beam |
+| Windows installer | MSI |
+| Type | Unbounded and Figtree, bundled so it works offline |
+
+A few things worth knowing about how it works:
+
+- **The drive is read in parallel.** `walk.rs` reads every folder at once across the processor's cores and keeps a size and a newest date for each folder, so the rules can ask "how big" and "how old" without reading again.
+- **What is installed is checked, not guessed.** `inventory.rs` gathers installer entries, program files, running programs, Windows services, game launcher folders and tools on the PATH, so leftovers are only called leftovers when nothing proves the app is still here.
+- **Rules sort, they don't delete.** `rules.rs` turns the reading into findings in the three tiers, each with what it is, what deleting it costs and where it lives.
+- **Duplicates are proven.** `dupes.rs` narrows down by size, then the first and last 64 KB, then the whole file.
+- **Deleting reports back.** `clean.rs` deletes only what you ticked, sends extra copies to the Recycle Bin, and records why anything stayed: in use, needs admin, or protected.
+- **The admin pass is a second copy.** `elevate.rs` starts Spacey again with *Run as administrator* to finish only what is left.
+- **The screen can't touch a disk on its own.** In a browser it runs on `demo.ts`, a made-up drive, which is how the pictures on this page were made.
+
+## Project layout
+
+```text
+src/
+  orbit/             the one screen: the ring, the panel, the legend, the radar
+  components/        the drive switch, the logo, the report, the hold button, the version mark
+  next/              the state of a clean, and the freed-up screen
+  demo.ts            a made-up drive for working in a browser
+  pick.ts            reads typed picks
+src-tauri/src/engine
+  walk.rs            reads the drive in parallel
+  inventory.rs       what is installed and running
+  rules.rs           sorts everything into tiers
+  dupes.rs           finds copies
+  clean.rs           deletes, and says why anything stayed
+  elevate.rs         the administrator pass
+logos/               the Spacey logo, drawn in code
+docs/                pictures and the demo used on this page
+```
+
+## Credits
+
+Designed and built by [**SatyaNagu**](https://github.com/SatyaNagu).
+
+Unbounded and Figtree are open fonts under the SIL Open Font Licence.
+
+## Licence
+
+Released under the [MIT Licence](LICENSE). You are free to use, change and share it, as long as the copyright notice stays with it.
