@@ -50,3 +50,15 @@ and frees it only when you hold the button. Then it tells you exactly what it fr
 </div>
 
 The same clip in better quality, as a video: [docs/demo.mp4](docs/demo.mp4). It runs on Spacey's made-up demo drive, so no real files appear and nothing was deleted.
+
+## What it is
+
+Spacey reads a whole drive and shows it as an orbit.
+
+- **The inner ring** is what the drive holds: free space, the three tiers of things you can free, duplicate copies, and what Spacey keeps (Windows, your apps, your files).
+- **The ring around it** is each finding, such as graphics card caches or leftovers from removed apps.
+- **The thin outer ring** is every single thing inside a finding.
+
+Point at any part and the centre says what it is. Tick what you want gone in the list beside the orbit, or click a slice of the ring; ticked things are pulled out of orbit in amber. Then hold the button to free the space. Afterwards Spacey tells you how much it expected to free, how much it freed, and what stayed and why, with the fix beside each leftover.
+
+Everything happens on your own computer. Spacey has no account, sends nothing anywhere, and deletes nothing until you hold the button.
