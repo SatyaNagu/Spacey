@@ -6,7 +6,7 @@
 
 import { useSyncExternalStore } from "react";
 
-export type Hover = { kind: "group" | "item" | "copy" | "tier" | "free" | "kept"; id: string } | null;
+export type Hover = { kind: "group" | "item" | "copy" | "tier" | "free" | "kept" | "ticked"; id: string } | null;
 
 let current: Hover = null;
 const listeners = new Set<() => void>();

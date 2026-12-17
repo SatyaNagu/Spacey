@@ -6,6 +6,7 @@ import { useCount } from "../next/useCount";
 
 import { hoverStore, useHover, type Hover } from "./hover";
 import { palette, TIER_COL } from "./palette";
+import { Legend, Spotlight } from "./Legend";
 
 export type Focus = 1 | 2 | 3 | "c" | null;
 type Kind = 1 | 2 | 3 | "c";
@@ -18,6 +19,8 @@ const TAU = Math.PI * 2;
 const START = -0.32;
 /** How long a change of view takes: the old ring leaves while the new one arrives. */
 const SWAP_MS = 520;
+/** Room kept under the ring for the legend. */
+const LEGEND_H = 62;
 
 interface Block {
   key: Kind | "free" | "kept" | "used";
@@ -97,10 +100,12 @@ const shift = (a0: number, a1: number, d: number) => {
 
 /** Where everything on the ring goes. Worked out once per change of picks or view, never on a hover. */
 function computeGeo(s: Spacey, focus: Focus, w: number, h: number, scanView = false): Geo {
-  const cx = w / 2, cy = h / 2;
+  // The legend sits under the ring, so the ring centres in the space above it.
+  const usable = h - LEGEND_H;
+  const cx = w / 2, cy = usable / 2;
   // Names beside the ring need room; in a narrow window the ring takes the space and the centre names things instead.
   const roomy = w > 760;
-  const R = Math.max(110, Math.min(h / 2 - 30, w / 2 - (roomy ? 215 : 26)));
+  const R = Math.max(110, Math.min(usable / 2 - 22, w / 2 - (roomy ? 215 : 26)));
   const hubR = R * 0.4;
   const r1: [number, number] = [R * 0.45, R * 0.555];
   const r2: [number, number] = [R * 0.575, R * 0.8];
@@ -228,6 +233,8 @@ const Slice = memo(function Slice({ x, geo, out, onHover, onPick }: { x: Seg; ge
       className="o-seg"
       data-kind={x.kind}
       data-id={x.id}
+      data-tier={String(x.tier)}
+      data-picked={x.share > 0 || undefined}
       data-hover={hot || undefined}
       data-gone={x.gone || undefined}
       style={{ transform: x.gone ? shift(a0, a1, out + geo.pull * 3) : shift(a0, a1, out) }}
@@ -317,7 +324,7 @@ const RingSvg = memo(function RingSvg({ geo, focus, ready, onHover, onPick, onTi
         const tx = x2 + (l.right ? 8 : -8);
         const t = l.seg.title;
         return (
-          <g key={`l-${l.seg.id}`} className="o-label" data-gone={l.seg.gone || undefined}>
+          <g key={`l-${l.seg.id}`} className="o-label" data-gone={l.seg.gone || undefined} data-tier={String(l.seg.tier)} data-picked={l.seg.share > 0 || undefined}>
             <path d={`M${l.x0} ${l.y0}L${x1} ${l.y1}L${x2} ${l.y1}`} fill="none" stroke={col} strokeOpacity={0.7} strokeWidth={1.3} />
             <circle cx={l.x0} cy={l.y0} r={2.6} fill={col} />
             <text x={tx} y={l.y1 - 3} textAnchor={l.right ? "start" : "end"} className="o-lname" fill={l.seg.share > 0 ? "#ffd6a8" : "#e9e3f6"}>
@@ -486,6 +493,8 @@ export function Ring({ s, focus, onFocus }: Props) {
 
   return (
     <div className="o-stage" ref={box} data-dragging={dragging || undefined} data-focus={focus ?? undefined}>
+      <Spotlight stage={box} />
+      <Legend s={s} focus={focus} onFocus={onFocus} />
       {layers.map((l) => (
         <RingLayer
           key={l.id}
@@ -624,6 +633,7 @@ function Hub({ s, geo, focus, active, scanView, onFocus }: { s: Spacey; geo: Geo
   const drive = s.root.replace(/\\$/, "");
   const cleaning = s.phase === "cleaning";
   const hoverSeg = hoverId ? geo.segs.find((x) => x.id === hoverId) : null;
+  const legendKey = useHover((h) => (active && h && (h.kind === "tier" || h.kind === "free" || h.kind === "kept" || h.kind === "ticked") ? (h.kind === "tier" ? `tier:${h.id}` : h.kind) : null));
   let hub: ReactNode;
   let hubKey = "drive";
   if (s.phase === "idle") {
@@ -672,6 +682,27 @@ function Hub({ s, geo, focus, active, scanView, onFocus }: { s: Spacey; geo: Geo
         <span className="o-hub-note">
           free on {drive} · {s.progress ? `${s.progress.done} of ${s.progress.total}` : "starting"}
         </span>
+      </>
+    );
+  } else if (legendKey && geo.scanned) {
+    hubKey = `legend-${legendKey}`;
+    const t = legendKey.startsWith("tier:") ? (legendKey.slice(5) === "c" ? "c" : (Number(legendKey.slice(5)) as 1 | 2 | 3)) : null;
+    const info =
+      legendKey === "free"
+        ? { k: "FREE", c: palette.free, bytes: s.free, note: `Empty space on ${drive}. It grows as you free things.` }
+        : legendKey === "kept"
+          ? { k: "KEPT", c: "#a39ab8", bytes: kept, note: "Windows, your apps and your files. Spacey never touches these." }
+          : legendKey === "ticked"
+            ? { k: "TICKED", c: "#ffa24a", bytes: s.pickedBytes, note: "What you chose to delete. Hold the button to free it." }
+            : { k: SHORT[t!], c: COL[t!], bytes: bytesOf[t!], note: t === "c" ? "Files you have more than once. One copy always stays." : TIER_DESC[t as 1 | 2 | 3] };
+    hub = (
+      <>
+        <span className="o-kicker" style={{ color: info.c }}>
+          {info.k}
+        </span>
+        <Big bytes={info.bytes} />
+        <span className="o-hub-note">{info.note}</span>
+        {t && <span className="o-hub-act">Click it to zoom in</span>}
       </>
     );
   } else if (hoverSeg) {

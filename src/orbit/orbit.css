@@ -1315,3 +1315,102 @@ html[data-lite] .o-layer[data-dir="reveal"]:not([data-leaving]) {
 html[data-lite] .o-layer[data-dir="reveal"][data-leaving] {
   animation: o-fade-out 260ms ease both !important;
 }
+
+/* ---------- The legend ----------
+ * Keys made of the ring's own pieces. Pointing at one lights that part of the ring. */
+.o-legend {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  /* Its own width, not half the stage, so it stays on one line wherever it fits. */
+  width: max-content;
+  max-width: calc(100% - 12px);
+  padding: 5px;
+  border-radius: 26px;
+  translate: -50% 0;
+  background: rgb(255 255 255 / 0.035);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+.o-key {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 13px 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #d9d1ec;
+  font: 600 12.5px/1 var(--sans);
+  white-space: nowrap;
+  cursor: default;
+  transition:
+    background 180ms,
+    color 180ms;
+}
+.o-key[data-zoom] {
+  cursor: zoom-in;
+}
+.o-key:hover,
+.o-key:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--c) 13%, transparent);
+  color: var(--text);
+}
+.o-key[data-on] {
+  background: color-mix(in srgb, var(--c) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 42%, transparent);
+  color: var(--text);
+  cursor: zoom-out;
+}
+.o-key svg {
+  width: 26px;
+  height: 17px;
+  flex: none;
+}
+.o-key b {
+  margin-left: 2px;
+  font: 600 12.5px/1 var(--display);
+  color: var(--amber);
+}
+.o-key-ticked {
+  color: #ffd6a8;
+  animation: o-key-in 360ms var(--ease) both;
+}
+@keyframes o-key-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px) scale(0.9);
+  }
+}
+/* The spotlight: everything but the part being pointed at steps back. */
+.o-stage[data-spot] .o-seg,
+.o-stage[data-spot] .o-block,
+.o-stage[data-spot] .o-label {
+  opacity: 0.16;
+  transition: opacity 220ms ease;
+}
+.o-stage[data-spot="1"] :is(.o-seg, .o-label)[data-tier="1"],
+.o-stage[data-spot="2"] :is(.o-seg, .o-label)[data-tier="2"],
+.o-stage[data-spot="3"] :is(.o-seg, .o-label)[data-tier="3"],
+.o-stage[data-spot="c"] :is(.o-seg, .o-label)[data-tier="c"],
+.o-stage[data-spot="1"] .o-block[data-key="1"],
+.o-stage[data-spot="2"] .o-block[data-key="2"],
+.o-stage[data-spot="3"] .o-block[data-key="3"],
+.o-stage[data-spot="c"] .o-block[data-key="c"],
+.o-stage[data-spot="free"] .o-block[data-key="free"],
+.o-stage[data-spot="kept"] .o-block:is([data-key="kept"], [data-key="used"]),
+.o-stage[data-spot="ticked"] :is(.o-seg, .o-label)[data-picked] {
+  opacity: 1;
+}
+@media (max-width: 980px) {
+  .o-key {
+    padding: 0 9px 0 6px;
+    font-size: 11.5px;
+  }
+}
