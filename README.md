@@ -42,3 +42,11 @@ and frees it only when you hold the button. Then it tells you exactly what it fr
 <img src="docs/home.png" alt="The Spacey window after a scan: an orbit with 78.2 GB free in the centre, findings around it such as Graphics card caches 46.1 GB and Leftovers from removed apps 21.2 GB, and a panel saying 238 GB can be freed on C:, split into Safe to delete, Safe with a small cost, You decide and Duplicate files" />
 
 </div>
+
+## Demo
+
+<div align="center">
+<img src="docs/demo.gif" alt="A whole clean in the Spacey window: the scan sweeps like a radar, the orbit fills with findings, Safe to delete is opened and every finding ticked, which pulls them out of orbit in amber, then the button is held and the report shows 101 GB freed" />
+</div>
+
+The same clip in better quality, as a video: [docs/demo.mp4](docs/demo.mp4). It runs on Spacey's made-up demo drive, so no real files appear and nothing was deleted.
