@@ -91,6 +91,17 @@ fn attrs(_md: &fs::Metadata) -> u32 {
     0
 }
 
+/// Folders a walk from "/" must not enter on a Mac: other drives, and the system's second view of
+/// the data volume, which would count every file twice.
+#[cfg(not(windows))]
+fn skip_dir(p: &Path) -> bool {
+    matches!(p.to_str(), Some("/Volumes" | "/System/Volumes" | "/dev" | "/proc" | "/sys" | "/private/var/vm" | "/Network"))
+}
+#[cfg(windows)]
+fn skip_dir(_p: &Path) -> bool {
+    false
+}
+
 /// Sums one folder directly, without the index. For small folders and re-measuring after a clean.
 pub fn measure(path: &Path) -> DirStat {
     let mut total = DirStat::default();
@@ -144,6 +155,9 @@ fn walk_dir(path: &Path, depth: u32, idx: &Index, zone: &dyn CopyZone) -> DirSta
             continue;
         }
         if md.is_dir() {
+            if skip_dir(&e.path()) {
+                continue;
+            }
             subdirs.push(e.path());
         } else if a & CLOUD_ONLY == 0 {
             let len = md.len();
