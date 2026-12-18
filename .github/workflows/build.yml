@@ -1,0 +1,77 @@
+name: Build check
+
+# Every push that touches the app is built and tested on Windows and on a Mac,
+# without publishing anything. On the Mac it also scans the machine's own disk
+# (nothing is deleted) and lists what it found, to show the Mac rules at work.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "src-tauri/**"
+      - "package.json"
+      - "package-lock.json"
+      - "index.html"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+          # The Intel machines: the Apple Silicon ones are often all taken.
+          # The app that comes out is universal either way.
+          - name: macOS
+            os: macos-15-intel
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.name == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - name: Cache the Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the screen
+        run: npm run build
+
+      - name: Test the engine
+        run: cargo test --lib --manifest-path src-tauri/Cargo.toml
+
+      - name: Scan this Mac's disk (nothing is deleted)
+        if: matrix.name == 'macOS'
+        run: |
+          cargo run --release --manifest-path src-tauri/Cargo.toml -- --dump / dump.json
+          node -e "
+            const r = JSON.parse(require('fs').readFileSync('dump.json', 'utf8'));
+            const items = r.items || [];
+            const gb = (b) => (b / 1e9).toFixed(2) + ' GB';
+            console.log('Drive:', r.root, 'total', gb(r.total || 0), 'free', gb(r.free || 0));
+            console.log('Findings:', items.length, 'worth', gb(items.reduce((s, i) => s + (i.size || 0), 0)));
+            for (const i of items.sort((a, b) => b.size - a.size).slice(0, 25)) console.log('  tier', i.tier, '|', i.group, '|', i.title, '|', gb(i.size));
+            console.log('Copies:', (r.dupes || r.copies || []).length);
+          "
+
+      - name: Build the Mac app and disk image
+        if: matrix.name == 'macOS'
+        run: npx tauri build --target universal-apple-darwin --bundles app,dmg
