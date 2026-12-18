@@ -16,28 +16,21 @@ and frees it only when you hold the button. Then it tells you exactly what it fr
 
 </div>
 
-<!--
-  WEBSITE LINK
-  When the site is live, replace the two "launching soon" lines below with the link, for example:
-  [![Open Spacey](https://img.shields.io/badge/SPACEY-spacey.example.com-ffa24a?style=for-the-badge&labelColor=181320)](https://spacey.example.com)
-  > **[Get Spacey →](https://spacey.example.com)**
--->
-
 <div align="center">
 
-[![Website: launching soon](https://img.shields.io/badge/WEBSITE-LAUNCHING%20SOON-ffa24a?style=for-the-badge&labelColor=181320)](#website)
+[![Download Spacey for Windows](https://img.shields.io/badge/DOWNLOAD-SPACEY%20FOR%20WINDOWS-ffa24a?style=for-the-badge&labelColor=181320)](https://github.com/SatyaNagu/Spacey/releases/latest)
 
 </div>
 
 > [!IMPORTANT]
-> ### Website
-> **Spacey's website is launching soon,** with the download and a guide to getting your space back.
+> ### Download
+> **Get Spacey free from GitHub:** [**github.com/SatyaNagu/Spacey/releases**](https://github.com/SatyaNagu/Spacey/releases/latest)
 >
-> Until then, build it on your own computer: see [Run it yourself](#run-it-yourself).
+> Download the `.msi` file under **Assets**, run it, and Spacey is in your Start menu. Windows 10 and 11, 64-bit. Or build it yourself: see [Run it yourself](#run-it-yourself).
 
 <div align="center">
 
-[Watch the demo](#demo) · [A clean, step by step](#a-clean-step-by-step) · [The three tiers](#the-three-tiers) · [Run it yourself](#run-it-yourself)
+[Watch the demo](#demo) · [A clean, step by step](#a-clean-step-by-step) · [The three tiers](#the-three-tiers) · [Download](https://github.com/SatyaNagu/Spacey/releases/latest) · [Run it yourself](#run-it-yourself)
 
 <img src="docs/home.png" alt="The Spacey window after a scan: an orbit with 78.2 GB free in the centre, findings around it such as Graphics card caches 46.1 GB and Leftovers from removed apps 21.2 GB, and a panel saying 238 GB can be freed on C:, split into Safe to delete, Safe with a small cost, You decide and Duplicate files" />
 
