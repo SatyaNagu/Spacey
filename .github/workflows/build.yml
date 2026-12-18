@@ -63,7 +63,9 @@ jobs:
           cargo test --lib --manifest-path src-tauri/Cargo.toml 2>&1 | tee test.log
           status=${PIPESTATUS[0]}
           if [ "$status" != "0" ]; then
-            grep -E "^error|^warning: unused|^ *--> |panicked at|^test .* FAILED|assertion" test.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+            # One annotation with the important lines, then the end of the output.
+            { grep -E "^error|^ *--> |panicked at|^test .* FAILED|assertion" test.log | head -30; echo "----"; tail -n 40 test.log; } > fail.txt
+            node -e "const t=require('fs').readFileSync('fail.txt','utf8').slice(-6000).replace(/%/g,'%25').replace(/\\r/g,'%0D').replace(/\\n/g,'%0A'); console.log('::error title=Engine test output::'+t)"
           fi
           exit $status
 
