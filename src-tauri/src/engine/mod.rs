@@ -68,20 +68,24 @@ static SKIP_TOP: &[&str] = &[
     "msocache", "intel", "amd", "nvidia", "drivers", "swsetup", "steamlibrary", "steam", "epicgames", "games", "riotgames",
     "eagames", "goggames", "gog", "ubisoft", "battlenet", "documentsandsettings", "inetpub", "flutter", "android", "nvm4w",
     "opt", "tmp", "temp", "oem", "xbox", "msys64", "cygwin64", "tools", "src",
+    // A Mac's own top-level folders.
+    "applications", "library", "system", "private", "usr", "bin", "sbin", "cores", "volumes", "dev", "etc", "var",
 ];
 static SKIP_PART: &[&str] = &["\\node_modules", "\\.git", "\\appdata", "\\$recycle.bin", "\\site-packages", "\\__pycache__", "\\.venv", "\\venv\\", "\\target\\", "\\steamapps"];
 
 impl Zone {
     pub fn new(places: &Places) -> Zone {
         Zone {
-            user: places.user.as_ref().map(|u| u.to_string_lossy().to_lowercase().trim_end_matches('\\').to_string()),
-            root: places.root.to_string_lossy().to_lowercase(),
+            // Kept with "\\" whatever the system, so one set of checks works on Windows and on a Mac.
+            user: places.user.as_ref().map(|u| u.to_string_lossy().to_lowercase().replace('/', "\\").trim_end_matches('\\').to_string()),
+            root: places.root.to_string_lossy().to_lowercase().replace('/', "\\"),
         }
     }
 }
 
 impl CopyZone for Zone {
     fn wants(&self, d: &str) -> bool {
+        let d = &d.replace('/', "\\");
         if SKIP_PART.iter().any(|p| d.contains(p)) || d.ends_with("\\target") {
             return false;
         }
@@ -90,6 +94,10 @@ impl CopyZone for Zone {
                 return true;
             }
             if let Some(rest) = d.strip_prefix(&format!("{u}\\")) {
+                // A Mac's ~/Library is where apps keep their own files, like AppData on Windows.
+                if cfg!(not(windows)) && (rest == "library" || rest.starts_with("library\\")) {
+                    return false;
+                }
                 return !rest.split('\\').any(|c| c.starts_with('.'));
             }
         }
@@ -248,6 +256,19 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(windows))]
+    fn copies_on_a_mac_are_looked_for_in_the_home_folder() {
+        let z = Zone { user: Some(r"\users\sam".into()), root: r"\".into() };
+        assert!(z.wants("/users/sam/downloads"));
+        assert!(z.wants("/users/sam/documents/photos"));
+        assert!(!z.wants("/users/sam/library/caches"));
+        assert!(!z.wants("/users/sam/.cache"));
+        assert!(!z.wants("/applications/xcode.app"));
+        assert!(!z.wants("/system/library"));
+    }
+
+    #[test]
+    #[cfg(windows)]
     fn copies_are_looked_for_only_in_the_users_own_places() {
         let z = Zone { user: Some(r"c:\users\sam".into()), root: r"c:\".into() };
         assert!(z.wants(r"c:\users\sam\downloads"));

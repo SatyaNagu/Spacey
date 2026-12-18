@@ -516,6 +516,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(windows)]
     fn a_locked_file_is_reported_in_use() {
         use std::os::windows::fs::OpenOptionsExt;
         let base = std::env::temp_dir().join(format!("spacey-lock-{}", std::process::id()));

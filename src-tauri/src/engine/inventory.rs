@@ -330,6 +330,7 @@ mod tests {
     use super::*;
 
     #[test]
+    #[cfg(windows)]
     fn registry_values_become_folders() {
         assert_eq!(path_in(r#""C:\Program Files\Foo\uninst.exe" /S"#).as_deref(), Some(r"C:\Program Files\Foo"));
         assert_eq!(path_in(r"C:\Apps\Bar\bar.exe,0").as_deref(), Some(r"C:\Apps\Bar"));
@@ -338,6 +339,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(windows)]
     fn command_line_paths_are_tidied() {
         assert_eq!(tidy(r"c:\a\npm-cache\_npx\590b\node_modules\.bin\..\@x\dist\index.js"), r"c:\a\npm-cache\_npx\590b\node_modules\@x\dist\index.js");
     }
