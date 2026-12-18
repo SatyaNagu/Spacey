@@ -21,6 +21,8 @@ pub struct Places {
     pub program_files: Option<PathBuf>,
     pub program_files_x86: Option<PathBuf>,
     pub windows: Option<PathBuf>,
+    /// A Mac's ~/Library, where apps keep their caches and support files.
+    pub library: Option<PathBuf>,
 }
 
 fn env_path(name: &str) -> Option<PathBuf> {
@@ -36,6 +38,7 @@ fn on(root: &Path, p: Option<PathBuf>) -> Option<PathBuf> {
 
 impl Places {
     /// The real folders of this PC, limited to the drive at `root` ("C:\").
+    #[cfg(windows)]
     pub fn for_drive(root: &Path) -> Places {
         let user = env_path("USERPROFILE");
         let downloads = user.as_ref().map(|u| u.join("Downloads"));
@@ -53,6 +56,28 @@ impl Places {
             program_files: on(root, env_path("ProgramW6432").or_else(|| env_path("ProgramFiles"))),
             program_files_x86: on(root, env_path("ProgramFiles(x86)")),
             windows: on(root, env_path("SystemRoot")),
+            library: None,
+        }
+    }
+
+    /// The real folders of this Mac, limited to the drive at `root` ("/").
+    #[cfg(not(windows))]
+    pub fn for_drive(root: &Path) -> Places {
+        let home = env_path("HOME");
+        Places {
+            root: root.to_path_buf(),
+            user_name: env::var("USER").unwrap_or_default(),
+            downloads: on(root, home.as_ref().map(|h| h.join("Downloads"))),
+            library: on(root, home.as_ref().map(|h| h.join("Library"))),
+            user: on(root, home),
+            local: None,
+            roaming: None,
+            locallow: None,
+            public: None,
+            program_data: None,
+            program_files: None,
+            program_files_x86: None,
+            windows: None,
         }
     }
 
@@ -72,6 +97,7 @@ impl Places {
             program_files: Some(root.join("Program Files")),
             program_files_x86: Some(root.join("Program Files (x86)")),
             windows: Some(root.join("Windows")),
+            library: None,
             user: Some(user),
         }
     }
@@ -94,16 +120,25 @@ impl Places {
             "PF" => self.program_files.clone(),
             "PF86" => self.program_files_x86.clone(),
             "WIN" => self.windows.clone(),
+            "LIB" => self.library.clone(),
             "USERNAME" => return Some(pattern.replace("{USERNAME}", &self.user_name)),
             _ => None,
         }?;
         let base = base.to_string_lossy().trim_end_matches('\\').to_string();
-        Some(format!("{base}{}", rest.replace("{USERNAME}", &self.user_name)))
+        let rest = rest.replace("{USERNAME}", &self.user_name);
+        // Rules are written with "\\"; a Mac's folders are joined with "/".
+        #[cfg(not(windows))]
+        let rest = rest.replace('\\', "/");
+        Some(format!("{base}{rest}"))
     }
 
     /// Folders where only an administrator may delete.
     pub fn protected(&self, path: &str) -> bool {
         let p = path.to_lowercase();
+        #[cfg(not(windows))]
+        {
+            return ["/system/", "/library/", "/applications/", "/private/", "/usr/", "/bin/", "/sbin/"].iter().any(|b| p.starts_with(b));
+        }
         let under = |base: &Option<PathBuf>| {
             base.as_ref()
                 .map(|b| p.starts_with(&format!("{}\\", b.to_string_lossy().to_lowercase().trim_end_matches('\\'))))
@@ -156,12 +191,14 @@ pub fn wild_match(pattern: &str, name: &str) -> bool {
 
 /// Every existing path that matches a pattern with `*` in any of its parts.
 pub fn glob(pattern: &str) -> Vec<PathBuf> {
-    let mut parts = pattern.split('\\');
+    let sep = std::path::MAIN_SEPARATOR;
+    let mut parts = pattern.split(sep);
     let first = match parts.next() {
         Some(f) => f,
         None => return vec![],
     };
-    let mut current: Vec<PathBuf> = vec![PathBuf::from(format!("{first}\\"))];
+    // "C:" becomes "C:\\" on Windows; on a Mac the empty part before the first "/" becomes "/".
+    let mut current: Vec<PathBuf> = vec![PathBuf::from(format!("{first}{sep}"))];
     for part in parts {
         if part.is_empty() {
             continue;
