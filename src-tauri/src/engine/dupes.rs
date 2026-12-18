@@ -89,7 +89,8 @@ impl RepoCheck {
 
 /// Which copy stays: not the one in Downloads or Temp, not one named "(1)" or "Copy", then the oldest.
 fn keep_score(path: &str, modified: i64) -> (u32, i64, usize) {
-    let p = path.to_lowercase();
+    // Read with "\\" whatever the system, so the same checks work for a Mac's "/" paths.
+    let p = path.to_lowercase().replace('/', "\\");
     let name = p.rsplit('\\').next().unwrap_or_default();
     let mut penalty = 0;
     if p.contains("\\temp\\") || p.contains("\\tmp\\") {
@@ -308,13 +309,18 @@ pub fn find(
 mod tests {
     use super::*;
 
+    /// "C:\a\x.zip" as this system writes it: unchanged on Windows, "/a/x.zip" on a Mac.
+    fn here(p: &str) -> String {
+        if cfg!(windows) { p.to_string() } else { p.replacen("C:", "", 1).replace('\\', "/") }
+    }
+
     #[test]
     fn copy_names_fold_to_the_original() {
         assert_eq!(base_name("Project_Phase_2 (1).zip"), "project_phase_2.zip");
         assert_eq!(base_name("report - Copy.pdf"), "report.pdf");
         assert_eq!(base_name("Copy of notes.txt"), "notes.txt");
         assert_eq!(base_name("take1.wav"), "take1.wav");
-        let c = |p: &str| Copy { path: p.into(), modified: 0 };
+        let c = |p: &str| Copy { path: here(p), modified: 0 };
         assert!(deliberate(&[c(r"C:\a\take1.wav"), c(r"C:\a\final.wav")]));
         assert!(!deliberate(&[c(r"C:\a\x.zip"), c(r"C:\a\x (1).zip")]));
         assert!(!deliberate(&[c(r"C:\a\x.zip"), c(r"C:\b\y.zip")]));
@@ -322,11 +328,11 @@ mod tests {
 
     #[test]
     fn the_original_is_kept() {
-        let a = keep_score(r"C:\Users\x\Documents\report.pdf", 100);
-        let b = keep_score(r"C:\Users\x\Downloads\report (1).pdf", 50);
+        let a = keep_score(&here(r"C:\Users\x\Documents\report.pdf"), 100);
+        let b = keep_score(&here(r"C:\Users\x\Downloads\report (1).pdf"), 50);
         assert!(a < b);
-        let older = keep_score(r"C:\Users\x\Pictures\a.jpg", 10);
-        let newer = keep_score(r"C:\Users\x\Pictures\b.jpg", 20);
+        let older = keep_score(&here(r"C:\Users\x\Pictures\a.jpg"), 10);
+        let newer = keep_score(&here(r"C:\Users\x\Pictures\b.jpg"), 20);
         assert!(older < newer);
     }
 }
