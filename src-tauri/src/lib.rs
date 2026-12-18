@@ -148,6 +148,9 @@ fn reveal(path: String) -> Result<(), String> {
     }
     #[cfg(windows)]
     Command::new("explorer").arg("/select,").arg(&p).spawn().map_err(|e| e.to_string())?;
+    // On a Mac, Finder opens with the thing selected.
+    #[cfg(not(windows))]
+    Command::new("open").arg("-R").arg(&p).spawn().map_err(|e| e.to_string())?;
     Ok(())
 }
 
