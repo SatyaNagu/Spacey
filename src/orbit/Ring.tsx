@@ -3,6 +3,7 @@ import { sizeParts, size, TIER_NAME, TIER_DESC, plural } from "../format";
 import { Loader } from "../components/Logo";
 import type { Spacey } from "../next/useSpacey";
 import { useCount } from "../next/useCount";
+import { BIN, SYSTEM, driveName } from "../os";
 
 import { hoverStore, useHover, type Hover } from "./hover";
 import { palette, TIER_COL } from "./palette";
@@ -790,7 +791,7 @@ function RingLayer({ s, focus, view, dir, from, leaving, w, h, scanShare: liveSh
 function Hub({ s, geo, focus, active, scanView, onFocus }: { s: Spacey; geo: Geo; focus: Focus; active: boolean; scanView: boolean; onFocus: (f: Focus) => void }) {
   const hoverId = useHover((h) => (active && h && (h.kind === "group" || h.kind === "item" || h.kind === "copy") ? h.id : null));
   const { hubR, kept, bytesOf } = geo;
-  const drive = s.root.replace(/\\$/, "");
+  const drive = driveName(s.root);
   const cleaning = s.phase === "cleaning";
   const hoverSeg = hoverId ? geo.segs.find((x) => x.id === hoverId) : null;
   const legendKey = useHover((h) => (active && h && (h.kind === "tier" || h.kind === "free" || h.kind === "kept" || h.kind === "ticked") ? (h.kind === "tier" ? `tier:${h.id}` : h.kind) : null));
@@ -851,7 +852,7 @@ function Hub({ s, geo, focus, active, scanView, onFocus }: { s: Spacey; geo: Geo
       legendKey === "free"
         ? { k: "FREE", c: palette.free, bytes: s.free, note: `Empty space on ${drive}. It grows as you free things.` }
         : legendKey === "kept"
-          ? { k: "KEPT", c: "#a39ab8", bytes: kept, note: "Windows, your apps and your files. Spacey never touches these." }
+          ? { k: "KEPT", c: "#a39ab8", bytes: kept, note: `${SYSTEM}, your apps and your files. Spacey never touches these.` }
           : legendKey === "ticked"
             ? { k: "TICKED", c: "#ffa24a", bytes: s.pickedBytes, note: "What you chose to delete. Hold the button to free it." }
             : { k: SHORT[t!], c: COL[t!], bytes: bytesOf[t!], note: t === "c" ? "Files you have more than once. One copy always stays." : TIER_DESC[t as 1 | 2 | 3] };
@@ -896,7 +897,7 @@ function Hub({ s, geo, focus, active, scanView, onFocus }: { s: Spacey; geo: Geo
         </span>
         <span className="o-hub-name">{NAME[focus]}</span>
         <Big bytes={bytesOf[focus]} />
-        <span className="o-hub-note">{focus === "c" ? "One copy stays. The rest go to the Recycle Bin." : TIER_DESC[focus]}</span>
+        <span className="o-hub-note">{focus === "c" ? `One copy stays. The rest go to the ${BIN}.` : TIER_DESC[focus]}</span>
         {got > 0 && <span className="o-hub-act o-amber">{size(got)} ticked here</span>}
         <span className="o-hub-buttons">
           <button type="button" className="o-pill" data-on={allOn || undefined} onClick={() => (focus === "c" ? s.copies.forEach((x) => s.toggleCopy(x.id, !allOn)) : s.toggleItems(ids, !allOn))}>

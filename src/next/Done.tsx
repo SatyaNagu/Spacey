@@ -3,6 +3,7 @@ import type { ItemReport, Reason, Report } from "../types";
 import { shortPath, size } from "../format";
 import { Loader } from "../components/Logo";
 import { useCount } from "./useCount";
+import { BIN, SYSTEM, onMac } from "../os";
 
 interface Props {
   report: Report;
@@ -14,12 +15,12 @@ interface Props {
 }
 
 const KIND: Record<Reason["kind"], { title: string; fix: string }> = {
-  admin: { title: "Needs admin permission", fix: "Windows only lets an administrator remove these." },
+  admin: { title: "Needs admin permission", fix: onMac ? "macOS only lets an administrator remove these. Move them to the Trash in Finder, which asks for your password." : "Windows only lets an administrator remove these." },
   inUse: { title: "Open in another app", fix: "Close the app that has them open, then try again." },
   docker: { title: "Docker needs one more step", fix: "Close Docker Desktop, then finish." },
   kept: { title: "Kept on purpose", fix: "" },
   cancelled: { title: "Cancelled", fix: "" },
-  other: { title: "Windows wouldn't allow it", fix: "" },
+  other: { title: `${SYSTEM} wouldn't allow it`, fix: "" },
 };
 const ORDER: Reason["kind"][] = ["admin", "inUse", "docker", "other", "cancelled", "kept"];
 
@@ -67,7 +68,7 @@ export function Done({ report: r, adminState, onFinishAdmin, onCheckFinished, on
           </div>
           {r.recycled > 0 && (
             <div className="k-recycled">
-              <dt>In the Recycle Bin</dt>
+              <dt>In the {BIN}</dt>
               <dd>{size(r.recycled)}</dd>
             </div>
           )}
@@ -79,7 +80,7 @@ export function Done({ report: r, adminState, onFinishAdmin, onCheckFinished, on
         <p className="n-done-free">
           Free space went from {size(r.freeBefore)} to <b>{size(r.freeAfter)}</b>.{r.finishedAsAdmin && " The admin step is done."}
         </p>
-        {r.recycled > 0 && <p className="n-done-note">The extra copies are in the Recycle Bin, so you can still get them back. Empty it when you're sure, and that space is freed too.</p>}
+        {r.recycled > 0 && <p className="n-done-note">The extra copies are in the {BIN}, so you can still get them back. Empty it when you're sure, and that space is freed too.</p>}
       </header>
 
       <div className="n-list">
@@ -150,7 +151,7 @@ export function Done({ report: r, adminState, onFinishAdmin, onCheckFinished, on
                 <li key={i.id} data-done={i.left === 0 || undefined}>
                   <span>{i.title}</span>
                   <span className="n-left-bar" style={{ ["--w" as string]: i.cleared / Math.max(1, i.expected) }} />
-                  <span className="n-left-size">{i.left === 0 ? (i.recycled ? "in Recycle Bin" : size(i.cleared)) : `${size(i.left)} left`}</span>
+                  <span className="n-left-size">{i.left === 0 ? (i.recycled ? `in ${BIN}` : size(i.cleared)) : `${size(i.left)} left`}</span>
                   {i.left > 0 && i.reasons[0]?.paths[0] && <span className="n-path">{shortPath(i.reasons[0].paths[0])}</span>}
                 </li>
               ))}

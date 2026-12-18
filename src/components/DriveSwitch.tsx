@@ -1,4 +1,5 @@
 import type { Drive } from "../types";
+import { driveName } from "../os";
 import { size } from "../format";
 
 interface Props {
@@ -29,7 +30,7 @@ export function DriveSwitch({ drives, root, free, scannedAt, busy, onChoose }: P
             title={d.label || undefined}
           >
             <span className="drive-cap" aria-hidden />
-            <span className="drive-letter">{d.root.replace("\\", "")}</span>
+            <span className="drive-letter">{driveName(d.root)}</span>
             <span className="drive-text">
               <span className="drive-free">{size(f)} free</span>
               {on && scannedAt && !busy && <span className="drive-again">Scan again</span>}

@@ -1,4 +1,5 @@
 import { memo, useCallback, useRef, useState } from "react";
+import { driveName } from "../os";
 import { month, plural, shortPath, size, TIER_DESC, TIER_NAME } from "../format";
 import { parsePicks } from "../pick";
 import { Loader } from "../components/Logo";
@@ -130,7 +131,7 @@ export function Panel({ s, focus, onFocus }: Props) {
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [hold, setHold] = useState(0);
   const st = useRef({ on: false, start: 0, frame: 0 });
-  const drive = s.root.replace(/\\$/, "");
+  const drive = driveName(s.root);
   const scanned = s.phase === "ready" || s.phase === "cleaning" || s.phase === "report";
   const cleaning = s.phase === "cleaning";
   const live = s.api?.live ?? false;
