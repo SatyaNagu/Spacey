@@ -9,6 +9,14 @@ export const parts = (v: string) => [0, 1, 2].map((i) => v.split(".")[i] ?? "0")
 /** What each version brought, newest first: the lines an update note shows. Keep them short and plain. */
 const NEWS: { version: string; lines: string[] }[] = [
   {
+    version: "0.3.0",
+    lines: [
+      "Spacey now runs on a Mac too, with its own cleanup rules",
+      "Finds Xcode build files, simulators, phone backups and app caches",
+      "Duplicates go to the Trash on a Mac, so you can get them back",
+    ],
+  },
+  {
     version: "0.2.0",
     lines: [
       "Your drive is now an orbit: point at any part to see what it is",
