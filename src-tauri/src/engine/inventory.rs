@@ -203,6 +203,7 @@ fn read_processes(inv: &mut Inventory) {
 }
 
 /// Folds "a\b\..\c" into "a\c" so a path on a command line can be compared.
+#[cfg_attr(not(windows), allow(dead_code))]
 fn tidy(p: &str) -> String {
     let mut out: Vec<&str> = Vec::new();
     for part in p.split(['\\', '/']) {
