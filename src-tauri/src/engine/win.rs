@@ -1,4 +1,4 @@
-//! The few Windows calls the engine needs: drives, admin rights, the Recycle Bin, and who holds a file.
+//! The few system calls the engine needs: drives, admin rights, the Recycle Bin (the Trash on a Mac), and who holds a file.
 
 use super::types::Drive;
 
@@ -142,27 +142,92 @@ pub fn who_holds(files: &[String]) -> Vec<String> {
     }
 }
 
+// ---------- macOS (and other Unix systems) ----------
+
+/// "df -kP" lines as (mount point, total bytes, free bytes).
+#[cfg(not(windows))]
+fn df(path: Option<&str>) -> Vec<(String, u64, u64)> {
+    let mut cmd = std::process::Command::new("df");
+    cmd.arg("-kP");
+    if let Some(p) = path {
+        cmd.arg(p);
+    }
+    let Ok(out) = cmd.output() else { return vec![] };
+    String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .skip(1)
+        .filter_map(|l| {
+            let f: Vec<&str> = l.split_whitespace().collect();
+            if f.len() < 6 {
+                return None;
+            }
+            let total = f[1].parse::<u64>().ok()? * 1024;
+            let free = f[3].parse::<u64>().ok()? * 1024;
+            Some((f[5..].join(" "), total, free))
+        })
+        .collect()
+}
+
+/// The start-up disk and any other drives under /Volumes, with their size and free space.
 #[cfg(not(windows))]
 pub fn drives() -> Vec<Drive> {
-    vec![]
+    df(None)
+        .into_iter()
+        .filter(|(m, total, _)| *total > 0 && (m == "/" || m.starts_with("/Volumes/")))
+        .map(|(m, total, free)| Drive {
+            label: if m == "/" { "Macintosh HD".into() } else { m.trim_start_matches("/Volumes/").to_string() },
+            system: m == "/",
+            root: m,
+            total,
+            free,
+        })
+        .collect()
 }
 #[cfg(not(windows))]
-pub fn free_space(_root: &str) -> u64 {
-    0
+pub fn free_space(root: &str) -> u64 {
+    df(Some(root)).first().map(|d| d.2).unwrap_or(0)
 }
 #[cfg(not(windows))]
 pub fn elevated() -> bool {
-    false
+    std::process::Command::new("id")
+        .arg("-u")
+        .output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim() == "0")
+        .unwrap_or(false)
+}
+
+/// The Trash in your home folder: a Mac's Recycle Bin.
+#[cfg(not(windows))]
+fn trash_dir() -> Option<std::path::PathBuf> {
+    std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".Trash"))
 }
 #[cfg(not(windows))]
 pub fn recycle_bin_size(_root: &str) -> u64 {
-    0
+    trash_dir().map(|t| super::walk::measure(&t).size).unwrap_or(0)
 }
 #[cfg(not(windows))]
 pub fn empty_recycle_bin(_root: &str) -> Result<(), String> {
-    Err("Only on Windows".into())
+    let Some(t) = trash_dir() else { return Err("No home folder".into()) };
+    let mut failed = 0;
+    for e in std::fs::read_dir(&t).map_err(|e| e.to_string())?.flatten() {
+        let p = e.path();
+        let r = if p.is_dir() && !p.is_symlink() { std::fs::remove_dir_all(&p) } else { std::fs::remove_file(&p) };
+        if r.is_err() {
+            failed += 1;
+        }
+    }
+    if failed == 0 { Ok(()) } else { Err(format!("{failed} things in the Trash could not be removed")) }
 }
+
+/// The names of the apps that have any of these files open, from "lsof".
 #[cfg(not(windows))]
-pub fn who_holds(_files: &[String]) -> Vec<String> {
-    vec![]
+pub fn who_holds(files: &[String]) -> Vec<String> {
+    if files.is_empty() {
+        return vec![];
+    }
+    let Ok(out) = std::process::Command::new("lsof").arg("-Fc").arg("--").args(files.iter().take(64)).output() else { return vec![] };
+    let mut names: Vec<String> = String::from_utf8_lossy(&out.stdout).lines().filter_map(|l| l.strip_prefix('c')).map(String::from).collect();
+    names.sort();
+    names.dedup();
+    names
 }
