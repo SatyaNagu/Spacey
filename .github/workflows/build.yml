@@ -63,13 +63,13 @@ jobs:
         run: |
           cargo run --release --manifest-path src-tauri/Cargo.toml -- --dump / dump.json
           node -e "
-            const r = JSON.parse(require('fs').readFileSync('dump.json', 'utf8'));
+            const j = JSON.parse(require('fs').readFileSync('dump.json', 'utf8')); const r = j.result || {};
             const items = r.items || [];
             const gb = (b) => (b / 1e9).toFixed(2) + ' GB';
-            console.log('Drive:', r.root, 'total', gb(r.total || 0), 'free', gb(r.free || 0));
+            console.log('Drive:', r.root, 'total', gb(r.total || 0), 'free', gb(r.free || 0), 'read', gb(r.counted || 0), 'in', r.files, 'files,', r.unreadable, 'folders unreadable,', r.tookMs || r.took_ms, 'ms');
             console.log('Findings:', items.length, 'worth', gb(items.reduce((s, i) => s + (i.size || 0), 0)));
             for (const i of items.sort((a, b) => b.size - a.size).slice(0, 25)) console.log('  tier', i.tier, '|', i.group, '|', i.title, '|', gb(i.size));
-            console.log('Copies:', (r.dupes || r.copies || []).length);
+            console.log('Copies:', (j.dupes || []).length);
           "
 
       - name: Build the Mac app and disk image
