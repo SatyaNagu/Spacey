@@ -6,11 +6,11 @@
 
 **See your drive as an orbit, tick what goes, and get the space back.**
 
-A Windows desktop app that reads a whole drive, sorts everything you can free into three tiers you can trust,
+A desktop app for Windows and macOS that reads a whole drive, sorts everything you can free into three tiers you can trust,
 and frees it only when you hold the button. Then it tells you exactly what it freed, and why anything stayed.
 
 [![MIT licence](https://img.shields.io/github/license/SatyaNagu/Spacey?color=ffa24a&labelColor=181320)](LICENSE)
-[![Windows desktop app](https://img.shields.io/badge/Windows-desktop%20app-b4a5ff?labelColor=181320)](#run-it-yourself)
+[![Windows and macOS](https://img.shields.io/badge/runs%20on-Windows%20%7C%20macOS-b4a5ff?labelColor=181320)](#download)
 [![Built with Tauri and Rust](https://img.shields.io/badge/built%20with-Tauri%20%C2%B7%20Rust%20%C2%B7%20React-ff4f7b?labelColor=181320)](#how-it-is-built)
 [![Works offline](https://img.shields.io/badge/works-offline-7aa2ff?labelColor=181320)](#what-it-will-not-touch)
 
@@ -18,7 +18,8 @@ and frees it only when you hold the button. Then it tells you exactly what it fr
 
 <div align="center">
 
-[![Download Spacey for Windows](https://img.shields.io/badge/DOWNLOAD-SPACEY%20FOR%20WINDOWS-ffa24a?style=for-the-badge&labelColor=181320)](https://github.com/SatyaNagu/Spacey/releases/latest)
+[![Download for Windows](https://img.shields.io/badge/DOWNLOAD-WINDOWS-ffa24a?style=for-the-badge&labelColor=181320)](https://github.com/SatyaNagu/Spacey/releases/download/v0.3.0/Spacey_0.3.0_x64_en-US.msi)
+[![Download for macOS](https://img.shields.io/badge/DOWNLOAD-MACOS-b4a5ff?style=for-the-badge&labelColor=181320)](https://github.com/SatyaNagu/Spacey/releases/download/v0.3.0/Spacey_0.3.0_universal.dmg)
 
 </div>
 
@@ -26,7 +27,15 @@ and frees it only when you hold the button. Then it tells you exactly what it fr
 > ### Download
 > **Get Spacey free from GitHub:** [**github.com/SatyaNagu/Spacey/releases**](https://github.com/SatyaNagu/Spacey/releases/latest)
 >
-> Download the `.msi` file under **Assets**, run it, and Spacey is in your Start menu. Windows 10 and 11, 64-bit. Or build it yourself: see [Run it yourself](#run-it-yourself).
+> | Platform | File | Works on |
+> | --- | --- | --- |
+> | **Windows** | [Spacey_0.3.0_x64_en-US.msi](https://github.com/SatyaNagu/Spacey/releases/download/v0.3.0/Spacey_0.3.0_x64_en-US.msi) | Windows 10 and 11, 64-bit |
+> | **macOS** | [Spacey_0.3.0_universal.dmg](https://github.com/SatyaNagu/Spacey/releases/download/v0.3.0/Spacey_0.3.0_universal.dmg) | macOS 12 or newer, Apple Silicon and Intel |
+>
+> **Windows:** run the `.msi`. It is not code-signed yet, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**.
+> **macOS:** open the `.dmg` and drag Spacey into Applications. It is not notarised by Apple yet, so the first time, go to **System Settings → Privacy & Security** and choose **Open Anyway**.
+>
+> Or build it yourself: see [Run it yourself](#run-it-yourself).
 
 <div align="center">
 
@@ -91,7 +100,7 @@ Each tier is a numbered list, biggest first. There are four ways to choose:
 - **Drag the amber hand** round from the free space: it takes the safest things first.
 - **Type the numbers** the way you would write them in a message: `1: 2-9  3: 1, 4  c: 1-3`.
 
-**Duplicate files** are found by size, then by each file's first and last 64 KB, then by the whole file, so nothing is called a duplicate unless every byte matches. Whole duplicated folders are found too. One copy stays; the others go to the Recycle Bin, so you can get them back.
+**Duplicate files** are found by size, then by each file's first and last 64 KB, then by the whole file, so nothing is called a duplicate unless every byte matches. Whole duplicated folders are found too. One copy stays; the others go to the Recycle Bin (the Trash on a Mac), so you can get them back.
 
 ## What it will not touch
 
@@ -103,7 +112,21 @@ Each tier is a numbered list, biggest first. There are four ways to choose:
 
 An app counts as uninstalled only when nothing proves it is still here: its installer entry, its program file, a running copy, a Windows service, a Steam, Epic or Xbox game folder, or a tool on the PATH.
 
-## Finishing as administrator
+## On a Mac
+
+The Mac version reads the start-up disk and any other drive under `/Volumes`, and has rules of its own:
+
+| Tier | What it finds on a Mac |
+| --- | --- |
+| **1 · Safe to delete** | App logs and crash reports, Homebrew, npm, pip, Yarn and CocoaPods downloads, Spotify streaming files, VS Code, Discord, Slack and Teams caches, Mail attachments you opened, the Trash |
+| **2 · Safe, with a small cost** | Browser caches (Safari, Chrome, Firefox, Edge, Brave), Xcode build files and device support files, simulator caches, other apps' caches, coding libraries |
+| **3 · You decide** | iPhone and iPad backups, Xcode archives, iOS simulators, Docker's disk, setup files (`.dmg`, `.pkg`) and big old files in Downloads |
+
+It never touches the system's own folders (`/System`, `/Library`, `/Applications`, `/usr`), and it does not look for leftovers of removed apps yet, because that needs a check of what is installed that only the Windows version has so far. Duplicates are looked for in your home folder, outside `~/Library`. The administrator pass below is Windows only; on a Mac, the report tells you to move those files to the Trash in Finder, which asks for your password.
+
+The Mac version is built and tested on GitHub's Mac machines on every change.
+
+## Finishing as administrator (Windows)
 
 Spacey runs as you. Anything Windows only lets an administrator delete is listed in the report under **Needs admin permission**. **Finish with admin permission** starts a second copy of Spacey through PowerShell with *Run as administrator*; Windows asks you first. That copy frees only what is left from your picks, with the same rules, and reports back. You can also paste the command shown into Terminal (Admin) yourself and press **I've done it**.
 
@@ -115,7 +138,7 @@ Every PC gets the same Spacey. Each effect is built so the graphics card (or, wi
 
 ## Run it yourself
 
-You need [Node.js](https://nodejs.org) 22, [Rust](https://rustup.rs) (stable, MSVC) and the WebView2 runtime, which comes with Windows 11.
+You need [Node.js](https://nodejs.org) 22 and [Rust](https://rustup.rs) (stable). On Windows, also the MSVC build tools and the WebView2 runtime, which comes with Windows 11. On a Mac, the Xcode Command Line Tools (`xcode-select --install`).
 
 ```powershell
 git clone https://github.com/SatyaNagu/Spacey.git
@@ -126,10 +149,10 @@ npm install
 ```powershell
 npm run tauri dev      # the desktop app, with the real engine
 npm run dev            # the screen alone in a browser, on a made-up drive
-npm run tauri build    # the Windows installer (MSI)
+npm run tauri build    # the installer for the system you are on
 ```
 
-The installer is written to `src-tauri/target/release/bundle/msi/`. It is not code-signed yet, so Windows may show a "Windows protected your PC" notice: choose **More info**, then **Run anyway**.
+On Windows the installer is written to `src-tauri/target/release/bundle/msi/`; for a universal Mac app run `npm run tauri build -- --target universal-apple-darwin --bundles app,dmg`. It is not code-signed yet, so Windows may show a "Windows protected your PC" notice: choose **More info**, then **Run anyway**.
 
 `npm run dev` is the safe way to look around: the page runs on a made-up demo drive and has no way to touch a disk.
 
@@ -150,7 +173,7 @@ cd src-tauri; cargo test --lib      # the engine: deleting, keeping, locked file
 | The engine: reading, sorting, deleting | Rust |
 | The screen | React 19 and TypeScript, bundled by Vite |
 | The orbit | SVG for the ring, a canvas for the radar beam |
-| Windows installer | MSI |
+| Downloads | MSI for Windows, a universal DMG for macOS, built by GitHub Actions when a version tag is pushed |
 | Type | Unbounded and Figtree, bundled so it works offline |
 
 A few things worth knowing about how it works:
@@ -159,7 +182,7 @@ A few things worth knowing about how it works:
 - **What is installed is checked, not guessed.** `inventory.rs` gathers installer entries, program files, running programs, Windows services, game launcher folders and tools on the PATH, so leftovers are only called leftovers when nothing proves the app is still here.
 - **Rules sort, they don't delete.** `rules.rs` turns the reading into findings in the three tiers, each with what it is, what deleting it costs and where it lives.
 - **Duplicates are proven.** `dupes.rs` narrows down by size, then the first and last 64 KB, then the whole file.
-- **Deleting reports back.** `clean.rs` deletes only what you ticked, sends extra copies to the Recycle Bin, and records why anything stayed: in use, needs admin, or protected.
+- **Deleting reports back.** `clean.rs` deletes only what you ticked, sends extra copies to the Recycle Bin (or the Trash), and records why anything stayed: in use, needs admin, or protected.
 - **The admin pass is a second copy.** `elevate.rs` starts Spacey again with *Run as administrator* to finish only what is left.
 - **The screen can't touch a disk on its own.** In a browser it runs on `demo.ts`, a made-up drive, which is how the pictures on this page were made.
 
