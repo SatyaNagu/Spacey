@@ -303,7 +303,9 @@ fn read_path(inv: &mut Inventory) {
         path.push(';');
         path.push_str(&user);
     }
-    for dir in path.split(';').map(|d| d.trim().trim_end_matches('\\')).filter(|d| d.len() > 3) {
+    // PATH is split with ";" on Windows and ":" on a Mac.
+    let sep = if cfg!(windows) { ';' } else { ':' };
+    for dir in path.split(sep).map(|d| d.trim().trim_end_matches('\\')).filter(|d| d.len() > 3) {
         inv.install_dirs.push(dir.to_lowercase());
     }
 }
