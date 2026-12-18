@@ -149,7 +149,8 @@ fn totals(items: Vec<ItemReport>, free_before: u64, root: &str, elevated: bool) 
             r.cleared += i.cleared;
         }
     }
-    r.admin_can_finish = !elevated && items.iter().any(|i| i.left > 0 && i.reasons.iter().any(|x| x.kind == "admin"));
+    // The second, administrator copy is started through Windows' PowerShell, so only Windows offers it.
+    r.admin_can_finish = cfg!(windows) && !elevated && items.iter().any(|i| i.left > 0 && i.reasons.iter().any(|x| x.kind == "admin"));
     r.items = items;
     r
 }
