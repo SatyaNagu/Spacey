@@ -57,6 +57,7 @@ const G_BIGOLD: &str = "Big old files in Downloads";
 const G_HIBER: &str = "Hibernation file";
 const G_UNLINKED: &str = "Folders no app seems to use";
 const G_SCRATCH: &str = "Old AI chat work folders";
+const G_BACKUPS: &str = "iPhone and iPad backups";
 
 const LEFT_NOTE: &str = "This app was removed. These are files it left behind.";
 
@@ -93,6 +94,42 @@ const fn left(title: &'static str, paths: &'static [&'static str], unless: &'sta
 }
 
 const GPU_NOTE: &str = "Saved by your graphics card to load games faster. They rebuild on their own; a game may stutter once.";
+
+/// A Mac's own places. `{LIB}` is ~/Library and `{U}` the home folder; on Windows `{LIB}` does not
+/// exist, so none of these apply there. The specific rules come before the catch-all ones, because
+/// a folder already claimed by one finding is not counted again.
+static MAC: &[Known] = &[
+    // ---------- Tier 1 ----------
+    k(1, G_PKG, "Homebrew downloads", "Saved downloads from Homebrew. They download again when needed.", &[r"+{LIB}\Caches\Homebrew"], &[]),
+    k(1, G_PKG, "npm downloads", "Saved downloads from the npm coding tool. They download again when needed.", &[r"+{U}\.npm\_cacache"], &[]),
+    k(1, G_PKG, "pip downloads", "Saved downloads from Python's pip tool. They download again when needed.", &[r"+{LIB}\Caches\pip"], &[]),
+    k(1, G_PKG, "Yarn downloads", "Saved downloads from the Yarn coding tool. They download again when needed.", &[r"+{LIB}\Caches\Yarn"], &[]),
+    k(1, G_PKG, "CocoaPods downloads", "Saved downloads from CocoaPods. They download again when needed.", &[r"+{LIB}\Caches\CocoaPods"], &[]),
+    k(1, G_PKG, "Go build files", "Saved by the Go coding tool. Made again on the next build.", &[r"+{LIB}\Caches\go-build"], &[]),
+    k(1, G_APPCACHE, "Spotify streaming files", "Songs you streamed before. They stream again when you play them. Your downloads stay.", &[r"+{LIB}\Caches\com.spotify.client"], &[]),
+    k(1, G_APPCACHE, "VS Code temporary files", "VS Code makes these again when needed.", &[r"+{LIB}\Application Support\Code\Cache", r"+{LIB}\Application Support\Code\CachedData", r"+{LIB}\Application Support\Code\CachedExtensionVSIXs", r"+{LIB}\Application Support\Code\logs"], &[]),
+    k(1, G_APPCACHE, "Discord temporary files", "Discord makes these again when needed.", &[r"+{LIB}\Application Support\discord\Cache", r"+{LIB}\Application Support\discord\Code Cache"], &[]),
+    k(1, G_APPCACHE, "Slack temporary files", "Slack makes these again when needed.", &[r"+{LIB}\Application Support\Slack\Cache", r"+{LIB}\Application Support\Slack\Code Cache"], &[]),
+    k(1, G_APPCACHE, "Teams temporary files", "Teams makes these again when needed.", &[r"+{LIB}\Application Support\Microsoft\Teams\Cache"], &[]),
+    k(1, G_APPCACHE, "Mail attachments you opened", "Copies Mail saved when you opened an attachment. The emails keep the originals.", &[r"+{LIB}\Containers\com.apple.mail\Data\Library\Mail Downloads"], &[]),
+    k(1, G_TEMP, "Crash reports", "Saved when apps crashed. Only the app makers would use them.", &[r"+{LIB}\Logs\DiagnosticReports"], &[]),
+    k(1, G_TEMP, "App logs", "Notes apps write about what they did. They start again from empty.", &[r"+{LIB}\Logs"], &[]),
+    // ---------- Tier 2 ----------
+    k(2, G_BROWSER, "Chrome temporary files", "Saved pages and pictures. Sites may open slower once.", &[r"+{LIB}\Caches\Google\Chrome"], &[]),
+    k(2, G_BROWSER, "Safari temporary files", "Saved pages and pictures. Sites may open slower once.", &[r"+{LIB}\Caches\com.apple.Safari"], &[]),
+    k(2, G_BROWSER, "Firefox temporary files", "Saved pages and pictures. Sites may open slower once.", &[r"+{LIB}\Caches\Firefox"], &[]),
+    k(2, G_BROWSER, "Edge temporary files", "Saved pages and pictures. Sites may open slower once.", &[r"+{LIB}\Caches\Microsoft Edge"], &[]),
+    k(2, G_BROWSER, "Brave temporary files", "Saved pages and pictures. Sites may open slower once.", &[r"+{LIB}\Caches\BraveSoftware"], &[]),
+    k(2, G_BUILD, "Xcode build files", "Made by Xcode while building. Made again on the next build, which is slower once.", &[r"+{LIB}\Developer\Xcode\DerivedData"], &[]),
+    k(2, G_BUILD, "Simulator caches", "Saved by the iOS simulators. They make them again.", &[r"+{LIB}\Developer\CoreSimulator\Caches"], &[]),
+    k(2, G_DEV, "Xcode device support files", "Copied from phones and watches you plugged in. Copied again when you plug one in.", &[r"+{LIB}\Developer\Xcode\iOS DeviceSupport", r"+{LIB}\Developer\Xcode\watchOS DeviceSupport", r"+{LIB}\Developer\Xcode\tvOS DeviceSupport"], &[]),
+    k(2, G_APPCACHE, "Other apps' caches", "Files apps saved to open faster. They make them again; an app may open slower once.", &[r"+{LIB}\Caches"], &[]),
+    // ---------- Tier 3 ----------
+    k(3, G_BACKUPS, "iPhone and iPad backups", "Backups of your phone or tablet. Keep them unless you have a newer backup, or iCloud.", &[r"+{LIB}\Application Support\MobileSync\Backup"], &[]),
+    k(3, G_KITS, "Xcode archives", "Builds you archived for the App Store. Keep any you may need again.", &[r"+{LIB}\Developer\Xcode\Archives"], &[]),
+    k(3, G_KITS, "iOS simulators", "The simulated iPhones and iPads Xcode made, with their apps. Xcode can make new ones.", &[r"+{LIB}\Developer\CoreSimulator\Devices"], &[]),
+    k(3, G_DOCKER, "Docker's disk", "Every Docker image and container. Quit Docker first; it starts empty.", &[r"{LIB}\Containers\com.docker.docker\Data\vms"], &[]),
+];
 
 static KNOWN: &[Known] = &[
     // ---------- Tier 1: caches that rebuild themselves ----------
@@ -331,7 +368,12 @@ impl Ctx<'_> {
     }
 
     fn known(&self, out: &mut Out) {
-        for r in KNOWN {
+        for r in KNOWN.iter().chain(MAC) {
+            // Telling a removed app's leftovers apart needs the list of installed apps, which only
+            // Windows has here, so a Mac never offers them.
+            if cfg!(not(windows)) && (r.group == G_LEFT || r.group == G_DATA) {
+                continue;
+            }
             if r.unless.iter().any(|p| self.proves(p)) {
                 continue;
             }
@@ -430,12 +472,21 @@ impl Ctx<'_> {
     fn recycle_bin(&self, out: &mut Out) {
         // Only a real drive ("C:\") has a Recycle Bin of its own; a test folder must never reach the real one.
         let root = self.places.root.to_string_lossy();
+        #[cfg(windows)]
         if root.len() != 3 {
+            return;
+        }
+        // On a Mac, only the start-up disk, where your Trash is.
+        #[cfg(not(windows))]
+        if root != "/" {
             return;
         }
         let size = super::win::recycle_bin_size(&root);
         if size >= MB {
+            #[cfg(windows)]
             let path = format!("{}$Recycle.Bin", self.places.root.to_string_lossy());
+            #[cfg(not(windows))]
+            let path = self.places.user.as_ref().map(|u| u.join(".Trash").to_string_lossy().to_string()).unwrap_or_default();
             let t = Target { path, size, contents_only: true, keep_prefix: None };
             self.push(out, 1, G_BIN, "Recycle Bin", "Things you already deleted.", vec![t], false, Action::EmptyRecycleBin, None);
         }
@@ -602,7 +653,7 @@ impl Ctx<'_> {
 
     fn downloads(&self, out: &mut Out) {
         let Some(dl) = &self.places.downloads else { return };
-        const INSTALLER: &[&str] = &["exe", "msi", "msix", "msixbundle", "appx", "appxbundle"];
+        const INSTALLER: &[&str] = &["exe", "msi", "msix", "msixbundle", "appx", "appxbundle", "dmg", "pkg"];
         let is_installer = |p: &Path| p.extension().map(|e| INSTALLER.contains(&e.to_string_lossy().to_lowercase().as_str())).unwrap_or(false);
         let mut level = vec![dl.clone()];
         for depth in 0..2 {
