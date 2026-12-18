@@ -295,6 +295,7 @@ fn read_distros(inv: &mut Inventory) {
 
 /// Tools on the PATH (Chocolatey, Flutter, platform-tools) are in use even without an installer entry.
 fn read_path(inv: &mut Inventory) {
+    #[cfg_attr(not(windows), allow(unused_mut))]
     let mut path = std::env::var("PATH").unwrap_or_default();
     #[cfg(windows)]
     {
@@ -327,7 +328,8 @@ pub fn gather() -> Inventory {
     inv
 }
 
-#[cfg(test)]
+// Both tests read Windows paths.
+#[cfg(all(test, windows))]
 mod tests {
     use super::*;
 

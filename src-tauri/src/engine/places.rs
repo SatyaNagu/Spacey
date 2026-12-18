@@ -135,8 +135,8 @@ impl Places {
     /// Folders where only an administrator may delete.
     pub fn protected(&self, path: &str) -> bool {
         let p = path.to_lowercase();
-        #[cfg(not(windows))]
-        {
+        // A Mac's system folders.
+        if cfg!(not(windows)) {
             return ["/system/", "/library/", "/applications/", "/private/", "/usr/", "/bin/", "/sbin/"].iter().any(|b| p.starts_with(b));
         }
         let under = |base: &Option<PathBuf>| {
